@@ -1,0 +1,9 @@
+八字排盤引擎 — 本站部署說明
+原項目：https://github.com/baziflow/bazi-core （MIT License，見 LICENSE；版權所有 © 2026 BaziFlow）
+上游版本：master @ 749cabbd3658ed02c0467980a875f63f8184d77d
+本站（brmz.cn）部署調整：
+- 原項目為 TypeScript 引擎庫（無前端頁面），以 esbuild 打包 src/ 為瀏覽器單文件 bazi-core.js（全域 BaziCore）
+- 依賴 lunar-javascript@1.7.7（MIT，6tail）一併打包，授權見 LICENSE-lunar-javascript.txt
+- index.html 為本站新寫的繁體演示頁（四柱／十神／藏干／納音／五行強弱／大運，支援農曆與真太陽時）
+- 已檢查：無統計腳本、無自動跳轉、無外部請求；無二進制資產，不需 CDN
+- 引擎代碼與原項目一致，版權歸原作者所有
