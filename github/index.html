@@ -16,6 +16,7 @@
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .meta .tag{margin-top:0}
 .repo{display:inline-block;margin-top:14px;word-break:break-all}
+.open{display:inline-block;margin-top:14px;margin-right:14px;font-weight:700;color:var(--gold)}
 .count{text-align:center;color:var(--muted);margin-bottom:16px}
 .card[hidden]{display:none}
 </style>
@@ -34,8 +35,7 @@
   <p class="hero-en">OPEN SOURCE COLLECTION</p>
   <h1 style="font-size:clamp(38px,9vw,64px)">玄學開源精品庫</h1>
   <p class="hero-sub">站在開源的肩膀上 · 好工具一起用</p>
-  <p class="hero-desc">這裏收錄大玄從 GitHub 精選的開源玄學工具：八字、紫微、六爻梅花、塔羅、奇門、星盤、風水與姓名學。
-  每個工具都附原倉庫連結與許可證，部署到本站時保留原作者署名。標示「待部署」的，會陸續上線到本站子目錄。</p>
+  <p class="hero-desc">大玄從全球最大的開源代碼庫 GitHub 中，精選了一批玄學/命理開源精品項目，部署到本站供大家免費使用。點擊卡片即可直接打開運行，無需安裝。每個項目均保留原作者署名與開源許可證，感謝全球開發者的無私分享。</p>
 </section>
 
 <div class="filters" role="tablist" aria-label="分類篩選">
@@ -51,24 +51,24 @@
 
 <div class="grid" id="cards">
   <article class="card" data-cat="zhanbu">
-    <span class="big">🪙</span><h3>天衍 DESTINY</h3>
+    <span class="big">🪙</span><h3><a href="../tools/tianyan/">天衍 DESTINY</a></h3>
     <p>六爻與梅花易數占卜，原生 HTML/CSS/JS，帶 Three.js 3D 銅錢搖卦效果，無需構建即可部署。</p>
-    <div class="meta"><span class="tag">占卜</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
-    <a class="repo" href="https://github.com/Amres-1696/Divination" target="_blank" rel="noopener">github.com/Amres-1696/Divination</a>
+    <div class="meta"><span class="tag">占卜</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">已部署</span></div>
+    <a class="open" href="../tools/tianyan/">▶ 直接打開運行</a><a class="repo" href="https://github.com/Amres-1696/Divination" target="_blank" rel="noopener">github.com/Amres-1696/Divination</a>
   </article>
 
   <article class="card" data-cat="zhanbu fengshui">
-    <span class="big">🧭</span><h3>yaogua · 六爻與風水羅盤</h3>
+    <span class="big">🧭</span><h3><a href="../tools/yaogua/">yaogua · 六爻與風水羅盤</a></h3>
     <p>一倉兩工具：六爻起卦排盤，加風水羅盤與九宮飛星子頁，純靜態 HTML 直接部署。</p>
-    <div class="meta"><span class="tag">占卜</span><span class="tag">風水</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
-    <a class="repo" href="https://github.com/Skywalkerhm/yaogua" target="_blank" rel="noopener">github.com/Skywalkerhm/yaogua</a>
+    <div class="meta"><span class="tag">占卜</span><span class="tag">風水</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">已部署</span></div>
+    <a class="open" href="../tools/yaogua/">▶ 直接打開運行</a><a class="repo" href="https://github.com/Skywalkerhm/yaogua" target="_blank" rel="noopener">github.com/Skywalkerhm/yaogua</a>
   </article>
 
   <article class="card" data-cat="other">
-    <span class="big">🕯️</span><h3>燭微命盤</h3>
+    <span class="big">🕯️</span><h3><a href="../tools/zhuwei/">燭微命盤</a></h3>
     <p>23 套命理體系全家桶，單文件約 3.3MB、零依賴，放進子目錄就能用，適合一站玩全套。</p>
-    <div class="meta"><span class="tag">綜合</span><span class="tag">MIT</span><span class="tag">★ 18</span><span class="tag">待部署</span></div>
-    <a class="repo" href="https://github.com/xuanfu-web/dsh-metaphysics" target="_blank" rel="noopener">github.com/xuanfu-web/dsh-metaphysics</a>
+    <div class="meta"><span class="tag">綜合</span><span class="tag">MIT</span><span class="tag">★ 18</span><span class="tag">已部署</span></div>
+    <a class="open" href="../tools/zhuwei/">▶ 直接打開運行</a><a class="repo" href="https://github.com/xuanfu-web/dsh-metaphysics" target="_blank" rel="noopener">github.com/xuanfu-web/dsh-metaphysics</a>
   </article>
 
   <article class="card" data-cat="other">
