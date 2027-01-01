@@ -1,0 +1,7 @@
+Palm Line Reader — 本站部署說明
+原項目：https://github.com/samuelwbarber/palm-line-reader
+原作者：Sam Barber；MIT License（見 LICENSE）
+部署版本 commit：bc48939f4deee6d8ff842bfde499396dab9c4830
+本站（brmz.cn）部署調整：
+- 原項目構建被安全檢查攔截，ONNX 模型未打包/未經 CDN 載入；改為大玄依 README 功能自寫的離線演示頁（本機上傳照片、手動描感情/智慧/生命三線、長度解讀、保存描線圖，照片不上傳）
+- 無統計/跳轉腳本；左上角注入返回精品庫按鈕

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Palm Line Reader 掌紋 · 本然明照 — brmz.cn</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,'PingFang TC','Microsoft JhengHei',sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#2a2f5e,#0b1026);color:#f2ead2;min-height:100vh;padding:70px 16px 40px}main{max-width:900px;margin:auto}h1{font-family:'STKaiti','KaiTi',serif;color:#e8c87a;text-align:center;letter-spacing:.08em}.sub{text-align:center;opacity:.85;line-height:1.7}.card{background:rgba(255,255,255,.06);border:1px solid rgba(232,200,122,.35);border-radius:18px;padding:20px;margin:16px 0}button{background:linear-gradient(135deg,#f2d894,#d9ae55);border:none;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;color:#2a1f05;font-size:15px}button.ghost{background:transparent;color:#e8c87a;border:1px solid rgba(232,200,122,.6)}input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #555;background:#0d1226;color:#eee;font-size:15px}label{display:block;margin:12px 0 6px}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}footer{text-align:center;opacity:.75;font-size:.88em;line-height:1.8;margin-top:28px}a{color:#e8c87a}.muted{opacity:.75;font-size:.92em;line-height:1.7}</style></head><body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a><main><h1>✋ Palm Line Reader 掌紋</h1><p class="sub">上傳或拍攝掌心照片，在本機描出感情線（紅）、智慧線（藍）、生命線（綠）。<br>照片只在你的瀏覽器處理，絕不上傳。</p>
+<div class="card"><label>選擇掌心照片</label><input type="file" id="file" accept="image/*">
+<div class="row"><button class="ghost" data-line="heart" style="color:#ff8a8a">🔴 感情線</button><button class="ghost" data-line="head" style="color:#8ab6ff">🔵 智慧線</button><button class="ghost" data-line="life" style="color:#8affa8">🟢 生命線</button></div>
+<p class="muted">選一條線後，在照片上依序點按描出它的走向（至少 2 點）；可切換線條繼續描。</p>
+<canvas id="cv" width="720" height="540" style="width:100%;border-radius:14px;background:#111;touch-action:manipulation"></canvas>
+<div class="row"><button id="undo" class="ghost">↩ 撤銷一點</button><button id="clear" class="ghost">清空描線</button><button id="read">🔮 解讀三線</button><button id="save" class="ghost">💾 保存描線圖</button></div>
+<div id="out"></div></div><footer>原項目：<a href="https://github.com/samuelwbarber/palm-line-reader" target="_blank" rel="noopener">samuelwbarber/palm-line-reader</a>（MIT）· 原作者 Sam Barber<br>本站離線演示版由大玄依原項目 README 功能自寫實現，未打包原項目代碼/素材；僅供傳統文化與娛樂參考，不構成醫療、法律或投資建議。</footer></main><script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let img=null,cur='heart';
+const lines={heart:{c:'#ff5252',pts:[],name:'感情線'},head:{c:'#448aff',pts:[],name:'智慧線'},life:{c:'#00e676',pts:[],name:'生命線'}};
+function draw(){ctx.fillStyle='#111';ctx.fillRect(0,0,720,540);
+ if(img){const s=Math.min(720/img.width,540/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,(720-w)/2,(540-h)/2,w,h)}
+ else{ctx.fillStyle='#888';ctx.font='20px system-ui';ctx.textAlign='center';ctx.fillText('上傳掌心照片後在此描線',360,270);
+  // guide palm outline
+  ctx.strokeStyle='rgba(232,200,122,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(360,300,150,190,0,0,7);ctx.stroke()}
+ for(const k in lines){const L=lines[k];if(L.pts.length<1)continue;ctx.strokeStyle=L.c;ctx.lineWidth=k===cur?5:4;ctx.lineCap='round';ctx.beginPath();L.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  L.pts.forEach(p=>{ctx.fillStyle=L.c;ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill()})}}
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;draw()};im.src=URL.createObjectURL(f)};
+document.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>{cur=b.dataset.line;draw()});
+cv.onclick=e=>{const r=cv.getBoundingClientRect();lines[cur].pts.push([(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*540/r.height]);draw()};
+document.getElementById('undo').onclick=()=>{lines[cur].pts.pop();draw()};
+document.getElementById('clear').onclick=()=>{for(const k in lines)lines[k].pts=[];draw()};
+document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.download='palm-lines.png';a.href=cv.toDataURL();a.click()};
+function len(pts){let s=0;for(let i=1;i<pts.length;i++)s+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return s}
+document.getElementById('read').onclick=()=>{
+ const tips={heart:['感情線偏長：重情、表達直接，關係中願意投入。','感情線偏短：感情內斂，先觀察後投入。'],
+ head:['智慧線偏長：思慮周全，適合深耕專業。','智慧線偏短：反應快、重直覺與行動。'],
+ life:['生命線弧度舒展：精力充沛、生活節奏鮮明（與壽命無關）。','生命線較收斂：重視安全感，宜規律作息（與壽命無關）。']};
+ let html='';for(const k in lines){const L=lines[k];
+  html+=L.pts.length<2?`<p><b style="color:${L.c}">${L.name}</b>：尚未描線（至少點 2 點）。</p>`
+   :`<p><b style="color:${L.c}">${L.name}</b>（描線長度約 ${Math.round(len(L.pts))}px）：${tips[k][len(L.pts)>260?0:1]}</p>`}
+ document.getElementById('out').innerHTML=html+'<p class="muted">掌紋解讀為娛樂參考；原項目的瀏覽器神經網絡自動描線（ONNX 模型）未打包進本站，完整功能請下載源碼自行運行。</p>';};
+draw();
+</script></body></html>
