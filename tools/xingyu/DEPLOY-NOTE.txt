@@ -1,0 +1,8 @@
+星語 H5 — 本站部署說明
+原項目：https://github.com/kkkkkkacie/xingyu-h5 （MIT License，見 LICENSE）
+本站（brmz.cn）部署調整：
+- 移除數據分析腳本 js/utils/analytics.js 及其引用
+- 停用 Service Worker 註冊，絕對路徑改為相對路徑以適配子目錄
+- 圖片等二進制資源經 jsDelivr CDN 載入原倉庫文件
+- 登錄/VIP 等需原站後端的功能不可用，工具本身本地運行
+- 其餘代碼與原項目一致，版權歸原作者所有
