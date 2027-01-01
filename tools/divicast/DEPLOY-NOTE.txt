@@ -1,0 +1,6 @@
+divicast 六爻八字庫 — 本站部署說明（離線版）
+原項目：https://github.com/wangsquirrel/divicast（作者 wangsquirrel，MIT License，見 LICENSE）
+提示：本站僅運行離線部分；離線部分可直接點擊運行，完整功能需自行部署後端，見源碼說明。
+本站（brmz.cn）部署調整：
+- 原項目為 Python 3.12+ 八字/六爻排盤庫（pip install divicast，輸出結構化 JSON，含納甲六神/旬空飛伏/格局大運神煞）。本站僅自寫繁體離線演示：六爻銅錢/手動爻值起卦附 JSON 摘要、八字四柱納音；完整排盤分析需自行部署後端（Python 環境），見源碼說明。原倉 LICENSE 無版權行，本站 LICENSE 如實保留。
+- 本站僅自寫繁體離線演示頁（index.html，通用算法自實現），未複製原倉庫代碼，未運行/構建原項目；注入懸浮返回按鈕 brmz-back「← 精品庫」/github/；無統計、跳轉或第三方追蹤腳本，計算僅在訪客瀏覽器本地進行（黃曆/八字頁經 jsDelivr 載入 lunar-javascript 公開庫時除外，見頁面說明）

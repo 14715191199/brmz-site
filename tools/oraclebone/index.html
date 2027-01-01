@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026">
+<title>Oraclebone 甲骨占卜（離線版）— 本然明照</title><link rel="icon" href="../../icons/icon.svg" type="image/svg+xml"><style>:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}header,main,footer{max-width:960px;margin:0 auto;padding:0 18px}header{padding-top:64px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.1em;font-size:clamp(26px,6vw,42px);margin:8px 0 4px}h2{color:var(--gold)}.sub,.muted{color:var(--muted)}a{color:var(--gold)}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}.notice{border:1px solid rgba(232,200,122,.6);background:rgba(232,200,122,.1);border-radius:14px;padding:12px 16px;color:var(--gold)}label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit;color-scheme:dark}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 16px}button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 26px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin:16px 8px 0 0}button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--gold);white-space:nowrap}.hex{font-family:monospace;font-size:22px;line-height:1.5;letter-spacing:.2em;white-space:pre}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}pre{white-space:pre-wrap;word-break:break-word;background:rgba(11,16,38,.7);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;max-height:520px;overflow:auto}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}.tarot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.tcard{border:1px solid var(--gold);border-radius:14px;padding:18px 12px;text-align:center;background:rgba(11,16,38,.65)}.tcard .nm{font-size:20px;color:var(--gold);font-family:"STKaiti","KaiTi",serif}.rev{transform:rotate(180deg);display:inline-block}.dial{width:min(340px,86vw);aspect-ratio:1;margin:14px auto;border:2px solid var(--gold);border-radius:50%;position:relative;background:radial-gradient(circle,rgba(232,200,122,.12),rgba(11,16,38,.8))}.dial span{position:absolute;left:50%;top:50%;font-size:14px;color:var(--gold)}.needle{position:absolute;left:50%;top:6%;width:3px;height:44%;background:#ff7a7a;transform-origin:50% 100%}</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><p class="sub"><a href="../../">本然明照</a> · <a href="../../github/">開源精品庫</a></p><h1>Oraclebone 甲骨占卜</h1><p class="sub">小六壬 · 易經起卦（離線演示）</p></header>
+<main><p class="notice">⚠️ 本站僅運行離線部分；AI功能需自行下載源碼對接。</p>
+<section class="card"><h2>小六壬</h2><p class="muted">以農曆月、日、時辰起課：大安→留連→速喜→赤口→小吉→空亡，順數三輪落宮。</p>
+<div class="grid"><div><label>農曆月</label><input id="lm" type="number" min="1" max="12" value="1"></div>
+<div><label>農曆日</label><input id="ld" type="number" min="1" max="30" value="1"></div>
+<div><label>時辰序（子1–亥12）</label><input id="lh" type="number" min="1" max="12" value="6"></div></div>
+<button id="xlrGo">起課</button><div id="xlrOut" style="margin-top:16px"></div></section>
+<section class="card"><h2>易經 · 銅錢起卦</h2><button id="coinGo">搖卦</button><div id="coinOut" style="margin-top:16px"></div></section>
+<section class="card"><h2>離線部分說明</h2><p class="muted">原項目為面向 AI 智能體的占卜工具包（MCP 服務/技能，含塔羅、易經、小六壬與可審計隨機）。本站僅運行離線起課/起卦部分；AI 解讀需自行下載源碼對接。</p></section>
+<section class="card"><h2>原項目與完整功能</h2><p class="muted">原項目為面向 AI 智能體的開源占卜工具包（Python/MCP，塔羅/易經/小六壬，腳本產生可審計結果、模型負責解讀）。本站僅自寫繁體離線演示：小六壬月日時起課與易經銅錢起卦；AI 解讀與 MCP 服務需自行下載源碼對接。</p><p>源碼：<a href="https://github.com/sapuyou45-bit/oraclebone" target="_blank" rel="noopener">github.com/sapuyou45-bit/oraclebone</a>（作者 sapuyou45-bit（AI Divination Skills contributors），MIT License，見同目錄 LICENSE）</p></section>
+</main>
+<footer><p>原項目：<a href="https://github.com/sapuyou45-bit/oraclebone" target="_blank" rel="noopener">sapuyou45-bit/oraclebone</a>（保留原作者署名）</p><p>繁體離線演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p></footer>
+<script>
+const TRI=[['乾','☰','金',[1,1,1]],['兌','☱','金',[1,1,0]],['離','☲','火',[1,0,1]],['震','☳','木',[1,0,0]],['巽','☴','木',[0,1,1]],['坎','☵','水',[0,1,0]],['艮','☶','土',[0,0,1]],['坤','☷','土',[0,0,0]]];
+const NAMES=[['乾為天','天澤履','天火同人','天雷無妄','天風姤','天水訟','天山遯','天地否'],['澤天夬','兌為澤','澤火革','澤雷隨','澤風大過','澤水困','澤山咸','澤地萃'],['火天大有','火澤睽','離為火','火雷噬嗑','火風鼎','火水未濟','火山旅','火地晉'],['雷天大壯','雷澤歸妹','雷火豐','震為雷','雷風恆','雷水解','雷山小過','雷地豫'],['風天小畜','風澤中孚','風火家人','風雷益','巽為風','風水渙','風山漸','風地觀'],['水天需','水澤節','水火既濟','水雷屯','水風井','坎為水','水山蹇','水地比'],['山天大畜','山澤損','山火賁','山雷頤','山風蠱','山水蒙','艮為山','山地剝'],['地天泰','地澤臨','地火明夷','地雷復','地風升','地水師','地山謙','坤為地']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
+const triIdx=b=>TRI.findIndex(t=>t[3].join()===b.join());
+function hexName(lines){const lo=triIdx(lines.slice(0,3)),up=triIdx(lines.slice(3,6));return{name:NAMES[up][lo],lo:TRI[lo],up:TRI[up]};}
+function drawHex(lines,moving=[]){let s='';for(let i=5;i>=0;i--)s+=(lines[i]?'▅▅▅▅▅':'▅▅　▅▅')+(moving.includes(i)?' ○':'')+'\n';return s;}
+function castFromVals(vals){const lines=vals.map(v=>v%2);const moving=vals.map((v,i)=>(v===6||v===9)?i:-1).filter(i=>i>=0);const changed=lines.map((l,i)=>moving.includes(i)?1-l:l);const nuclear=[lines[1],lines[2],lines[3],lines[2],lines[3],lines[4]];return{vals,lines,moving,changed,nuclear};}
+function coinVals(){return Array.from({length:6},()=>{let v=0;for(let i=0;i<3;i++)v+=Math.random()<.5?2:3;return v;});}
+function showCast(el,c){const a=hexName(c.lines),b=hexName(c.changed),n=hexName(c.nuclear);const lab={6:'老陰',7:'少陽',8:'少陰',9:'老陽'};el.innerHTML='<div class="cols"><div><h3>本卦 · '+a.name+'</h3><p class="muted">上'+a.up[0]+a.up[1]+'（'+a.up[2]+'）下'+a.lo[0]+a.lo[1]+'（'+a.lo[2]+'）</p><div class="hex">'+drawHex(c.lines,c.moving)+'</div></div><div><h3>互卦 · '+n.name+'</h3><div class="hex">'+drawHex(c.nuclear)+'</div></div><div><h3>變卦 · '+b.name+'</h3><div class="hex">'+drawHex(c.changed)+'</div></div></div><p>'+c.vals.map((v,i)=>'第'+(i+1)+'爻 '+lab[v]+(c.moving.includes(i)?'（動）':'')).join('　')+'</p><p class="muted">'+(c.moving.length?'動爻：第'+c.moving.map(i=>i+1).join('、')+'爻':'無動爻，以本卦卦辭為主')+'</p>';return a;}
+// 梅花: 上卦=(a+b+c)%8 下卦=(a+b+c+d)%8 動爻=(總)%6, 先天數乾1兌2離3震4巽5坎6艮7坤8
+const XT=[null,0,1,2,3,4,5,6,7]; // 先天數->TRI index (乾兌離震巽坎艮坤同序)
+function meihua(a,b,c,d){const upN=((a+b+c)%8)||8,loN=((a+b+c+d)%8)||8,mv=((a+b+c+d)%6)||6;
+ const lines=[...TRI[XT[loN]][3],...TRI[XT[upN]][3]];const vals=lines.map((l,i)=>i===mv-1?(l?9:6):(l?7:8));
+ const r=castFromVals(vals);const ti=mv<=3?hexName(lines).up:hexName(lines).lo;const yong=mv<=3?hexName(lines).lo:hexName(lines).up;
+ return{cast:r,upN,loN,mv,ti,yong};}
+function showMeihua(el,m){showCast(el,m.cast);el.innerHTML+='<p>梅花體用：體卦 '+m.ti[0]+m.ti[1]+'（'+m.ti[2]+'）· 用卦 '+m.yong[0]+m.yong[1]+'（'+m.yong[2]+'）· 動爻第'+m.mv+'爻</p><p class="muted">體克用事可成、用克體多阻、體生用耗泄、用生體得助、比和順遂——請參照五行生克自行參詳。</p>';}
+
+
+const XLR=[['大安','木','身不動時，事事昌盛，求謀在東方，失物去不遠。'],['留連','水','卒未歸時，事難成，求謀日未明，官事只宜緩。'],['速喜','火','人即至時，喜事來臨，求財向南行，失物申未午。'],['赤口','金','官事凶時，口舌是非，失物速速尋，行人有驚恐。'],['小吉','木','人來喜時，事事和合，求謀在坤方，失物在西南。'],['空亡','土','音信稀時，事事虛空，求財無利益，行人有災殃。']];
+try{$('lh').value=Math.floor(((new Date().getHours()+1)%24)/2)+1;}catch(e){}
+$('xlrGo').onclick=()=>{const m=+$('lm').value||1,d=+$('ld').value||1,h=+$('lh').value||1;
+ const i1=(m-1)%6,i2=(i1+d-1)%6,i3=(i2+h-1)%6;
+ const row=(lab,i)=>'<tr><th>'+lab+'</th><td><b style="color:var(--gold);font-size:19px">'+XLR[i][0]+'</b>（'+XLR[i][1]+'）</td><td>'+XLR[i][2]+'</td></tr>';
+ $('xlrOut').innerHTML='<table>'+row('月宮（起因）',i1)+row('日宮（過程）',i2)+row('時宮（結果）',i3)+'</table><p>落宮 <b style="color:var(--gold)">'+XLR[i3][0]+'</b>，以時宮為斷，月日宮參看始末。</p>';};
+$('xlrGo').click();
+$('coinGo').onclick=()=>showCast($('coinOut'),castFromVals(coinVals()));$('coinGo').click();
+</script>
+</body></html>

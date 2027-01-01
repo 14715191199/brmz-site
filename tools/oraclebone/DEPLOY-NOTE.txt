@@ -1,0 +1,6 @@
+Oraclebone 甲骨占卜 — 本站部署說明（離線版）
+原項目：https://github.com/sapuyou45-bit/oraclebone（作者 sapuyou45-bit（AI Divination Skills contributors），MIT License，見 LICENSE）
+提示：本站僅運行離線部分；AI功能需自行下載源碼對接。
+本站（brmz.cn）部署調整：
+- 原項目為面向 AI 智能體的開源占卜工具包（Python/MCP，塔羅/易經/小六壬，腳本產生可審計結果、模型負責解讀）。本站僅自寫繁體離線演示：小六壬月日時起課與易經銅錢起卦；AI 解讀與 MCP 服務需自行下載源碼對接。
+- 本站僅自寫繁體離線演示頁（index.html，通用算法自實現），未複製原倉庫代碼，未運行/構建原項目；注入懸浮返回按鈕 brmz-back「← 精品庫」/github/；無統計、跳轉或第三方追蹤腳本，計算僅在訪客瀏覽器本地進行（黃曆/八字頁經 jsDelivr 載入 lunar-javascript 公開庫時除外，見頁面說明）

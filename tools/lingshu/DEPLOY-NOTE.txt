@@ -1,0 +1,6 @@
+靈樞占卜 — 本站部署說明（離線版）
+原項目：https://github.com/dreamhunter2333/chatgpt-tarot-divination（作者 dreamhunter2333，MIT License，見 LICENSE）
+提示：本站僅運行離線部分；AI功能需自行下載源碼對接。
+本站（brmz.cn）部署調整：
+- 原項目為融匯 26 門占卜的 AI 占卜與排盤平台（需後端與 AI 模型接口）。本站僅自寫繁體離線塔羅抽牌演示（78 牌、正逆位、三種牌陣、關鍵詞簡述）；AI 解牌與其餘 25 門占卜需自行下載源碼對接（自備 API 金鑰）。
+- 本站僅自寫繁體離線演示頁（index.html，通用算法自實現），未複製原倉庫代碼，未運行/構建原項目；注入懸浮返回按鈕 brmz-back「← 精品庫」/github/；無統計、跳轉或第三方追蹤腳本，計算僅在訪客瀏覽器本地進行（黃曆/八字頁經 jsDelivr 載入 lunar-javascript 公開庫時除外，見頁面說明）
