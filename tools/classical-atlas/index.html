@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classical Atlas 經典圖譜 · 易經六十四卦檢索（離線版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+header,footer{text-align:center;padding:28px 16px 10px}h1{color:#d4af37;font-size:27px;margin:0 0 6px}.sub,.muted{opacity:.78}
+main{max-width:960px;margin:0 auto;padding:8px 16px 36px}a{color:#d4af37}footer{font-size:.86em;opacity:.88;padding-bottom:34px}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:14px;padding:18px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:999px;padding:9px 16px;font-size:15px;font-family:inherit}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.hex{background:#0f1633;border:1px solid #2a3468;border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;color:#e8e4d8;font-family:inherit}
+.hex:hover,.hex.sel{border-color:#d4af37;box-shadow:0 0 0 1px #d4af37 inset}
+.hex .sym{font-size:40px;line-height:1.2;color:#e8c87a}.hex .nm{font-size:16px;font-weight:700}.hex .no{font-size:.8em;opacity:.7}
+.lines{display:inline-block;vertical-align:middle}
+.line{height:9px;width:92px;margin:6px auto;display:flex;gap:14px}
+.line i{flex:1;background:#e8c87a;border-radius:2px}
+.detail{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center}
+@media(max-width:560px){.detail{grid-template-columns:1fr;text-align:center}}
+.detail .bigsym{font-size:96px;color:#e8c87a;line-height:1.1;text-align:center}
+h2{color:#d4af37;font-size:22px;margin:0 0 6px}
+.tag{display:inline-block;border:1px solid #2a3468;border-radius:999px;padding:2px 10px;margin:2px;font-size:.85em}
+.linkbtn{background:transparent;color:#d4af37;border:1px solid #d4af37;padding:6px 14px;font-size:14px}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>📚 Classical Atlas 經典圖譜</h1><p class="sub">易經六十四卦 · 卦名卦象檢索（文王卦序）</p></header>
+<main>
+<div class="notice">本站為自寫的離線檢索演示頁：卦名、卦象與上下卦為公版傳統知識，關鍵詞為本站自寫，未使用原項目的白話譯文與圖譜內容。原項目含六十四卦全文、白話與知識圖譜，請至原項目閱讀。</div>
+<div class="card"><div class="row">
+<input id="q" type="search" placeholder="搜尋卦名／編號，如：乾／11／泰" style="width:min(300px,80vw)">
+<label>上卦 <select id="up"><option value="">全部</option></select></label>
+<label>下卦 <select id="down"><option value="">全部</option></select></label>
+<button type="button" id="random">隨機一卦</button>
+</div><p class="muted" style="text-align:center" id="count"></p>
+<div class="grid" id="grid"></div></div>
+<div class="card" id="detail"></div>
+<div class="card"><h2 style="font-size:19px">八卦速覽</h2><div class="row" id="trigrams"></div>
+<p class="muted">六十四卦由上下兩卦相重而成：下卦為內、為始，上卦為外、為終。點選任一卦，可看其錯卦（六爻全反）與綜卦（上下顛倒）。</p></div>
+</main>
+<footer>原項目 <a href="https://github.com/DaviRain-Su/classic_system" target="_blank" rel="noopener">DaviRain-Su/classic_system</a>（作者 DaviRain-Su，程式碼 MIT License，見 LICENSE；原項目內容另以 CC BY-SA 4.0 發布，本站未使用其內容），本站部署供學習交流。易經內容為傳統文化參考，不構成決策建議。</footer>
+<script>
+"use strict";
+/* 爻序由下而上：1=陽爻 0=陰爻 */
+const TRI={"乾":{lines:[1,1,1],nature:"天",attr:"健"},"兌":{lines:[1,1,0],nature:"澤",attr:"悅"},"離":{lines:[1,0,1],nature:"火",attr:"麗"},"震":{lines:[1,0,0],nature:"雷",attr:"動"},"巽":{lines:[0,1,1],nature:"風",attr:"入"},"坎":{lines:[0,1,0],nature:"水",attr:"陷"},"艮":{lines:[0,0,1],nature:"山",attr:"止"},"坤":{lines:[0,0,0],nature:"地",attr:"順"}};
+/* [卦名, 上卦, 下卦, 自寫關鍵詞] 文王卦序 */
+const HEX=[
+["乾","乾","乾","剛健進取"],["坤","坤","坤","厚德承載"],["屯","坎","震","初生維艱"],["蒙","艮","坎","啟蒙求教"],
+["需","坎","乾","等待時機"],["訟","乾","坎","爭訟戒慎"],["師","坤","坎","興師紀律"],["比","坎","坤","親比輔助"],
+["小畜","巽","乾","小有積蓄"],["履","乾","兌","如履薄冰"],["泰","坤","乾","天地交泰"],["否","乾","坤","閉塞不通"],
+["同人","乾","離","與人同心"],["大有","離","乾","豐盛所有"],["謙","坤","艮","謙遜受益"],["豫","震","坤","安樂預備"],
+["隨","兌","震","隨順時勢"],["蠱","艮","巽","整治積弊"],["臨","坤","兌","居高臨下"],["觀","巽","坤","觀察省思"],
+["噬嗑","離","震","咬合決斷"],["賁","艮","離","文飾之美"],["剝","艮","坤","剝落衰退"],["復","坤","震","一陽來復"],
+["無妄","乾","震","不妄為"],["大畜","艮","乾","大有蓄積"],["頤","艮","震","頤養正道"],["大過","兌","巽","過度負荷"],
+["坎","坎","坎","重險習坎"],["離","離","離","依附光明"],["咸","兌","艮","感應相通"],["恆","震","巽","恆久守常"],
+["遯","乾","艮","退避隱遁"],["大壯","震","乾","壯盛戒躁"],["晉","離","坤","晉升進取"],["明夷","坤","離","光明受傷"],
+["家人","巽","離","齊家之道"],["睽","離","兌","乖離求同"],["蹇","坎","艮","行路艱難"],["解","震","坎","解除困結"],
+["損","艮","兌","損下益上"],["益","巽","震","增益助人"],["夬","兌","乾","決斷去除"],["姤","乾","巽","不期而遇"],
+["萃","兌","坤","聚集薈萃"],["升","坤","巽","上升進階"],["困","兌","坎","困窮守正"],["井","坎","巽","井養不窮"],
+["革","兌","離","變革更新"],["鼎","離","巽","鼎新養賢"],["震","震","震","震動警醒"],["艮","艮","艮","知止而止"],
+["漸","巽","艮","循序漸進"],["歸妹","震","兌","婚嫁之象"],["豐","震","離","豐大盛明"],["旅","離","艮","旅居在外"],
+["巽","巽","巽","巽順申命"],["兌","兌","兌","喜悅和樂"],["渙","巽","坎","渙散聚合"],["節","坎","兌","節制有度"],
+["中孚","巽","兌","誠信在中"],["小過","震","艮","小有過越"],["既濟","坎","離","事已成濟"],["未濟","離","坎","事未完成"]];
+const data=HEX.map((h,i)=>({no:i+1,name:h[0],up:h[1],down:h[2],kw:h[3],sym:String.fromCodePoint(0x4DC0+i),
+ lines:TRI[h[2]].lines.concat(TRI[h[1]].lines)}));
+const byLines={};data.forEach(d=>byLines[d.lines.join("")]=d);
+const grid=document.getElementById("grid"),detail=document.getElementById("detail"),q=document.getElementById("q"),
+ upSel=document.getElementById("up"),downSel=document.getElementById("down");
+Object.keys(TRI).forEach(t=>{[upSel,downSel].forEach(s=>{const o=document.createElement("option");o.value=t;o.textContent=t+"（"+TRI[t].nature+"）";s.appendChild(o);});});
+document.getElementById("trigrams").innerHTML=Object.keys(TRI).map(t=>
+ '<span class="tag" style="font-size:16px;padding:6px 14px">'+t+' · '+TRI[t].nature+' · '+TRI[t].attr+'</span>').join("");
+let selected=null;
+function linesHTML(lines){return '<div class="lines">'+lines.slice().reverse().map(y=>
+ y?'<div class="line"><i></i></div>':'<div class="line"><i></i><i></i></div>').join("")+"</div>";}
+function show(d){selected=d;
+ document.querySelectorAll(".hex").forEach(el=>el.classList.toggle("sel",+el.dataset.no===d.no));
+ const cuo=byLines[d.lines.map(y=>1-y).join("")],zong=byLines[d.lines.slice().reverse().join("")];
+ detail.innerHTML='<div class="detail"><div><div class="bigsym">'+d.sym+'</div>'+linesHTML(d.lines)+'</div><div>'
+  +'<h2>第 '+d.no+' 卦 · '+d.name+'卦</h2>'
+  +'<p><span class="tag">上卦 '+d.up+'（'+TRI[d.up].nature+'·'+TRI[d.up].attr+'）</span>'
+  +'<span class="tag">下卦 '+d.down+'（'+TRI[d.down].nature+'·'+TRI[d.down].attr+'）</span>'
+  +'<span class="tag">關鍵詞：'+d.kw+'</span></p>'
+  +'<p class="muted">卦象由下而上六爻：'+d.lines.map(y=>y?"陽":"陰").join("、")+'。下卦'+d.down+'為內，上卦'+d.up+'為外，'
+  +TRI[d.down].nature+'與'+TRI[d.up].nature+'相重，成「'+d.kw+'」之象。</p>'
+  +'<div class="row" style="justify-content:flex-start">'
+  +'<button type="button" class="linkbtn" data-go="'+cuo.no+'">錯卦：'+cuo.sym+' '+cuo.name+'</button>'
+  +'<button type="button" class="linkbtn" data-go="'+zong.no+'">綜卦：'+zong.sym+' '+zong.name+'</button>'
+  +(d.no>1?'<button type="button" class="linkbtn" data-go="'+(d.no-1)+'">← 上一卦</button>':"")
+  +(d.no<64?'<button type="button" class="linkbtn" data-go="'+(d.no+1)+'">下一卦 →</button>':"")
+  +'</div></div></div>';
+ detail.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{show(data[+b.dataset.go-1]);detail.scrollIntoView({behavior:"smooth",block:"nearest"});}));
+}
+function render(){const kw=q.value.trim();
+ const rows=data.filter(d=>(!kw||d.name.includes(kw)||String(d.no)===kw||d.kw.includes(kw))
+   &&(!upSel.value||d.up===upSel.value)&&(!downSel.value||d.down===downSel.value));
+ grid.innerHTML=rows.map(d=>'<button type="button" class="hex" data-no="'+d.no+'"><div class="sym">'+d.sym+'</div><div class="nm">'+d.name+'</div><div class="no">第 '+d.no+' 卦 · '+d.up+'上'+d.down+'下</div></button>').join("")
+   ||'<p class="muted">無符合的卦，換個關鍵詞試試。</p>';
+ document.getElementById("count").textContent="共 "+rows.length+" 卦";
+ grid.querySelectorAll(".hex").forEach(el=>el.addEventListener("click",()=>show(data[+el.dataset.no-1])));
+ if(selected)document.querySelectorAll(".hex").forEach(el=>el.classList.toggle("sel",+el.dataset.no===selected.no));
+}
+[q,upSel,downSel].forEach(el=>el.addEventListener("input",render));
+document.getElementById("random").addEventListener("click",()=>{const d=data[Math.floor(Math.random()*64)];show(d);detail.scrollIntoView({behavior:"smooth"});});
+render();show(data[0]);
+</script></body></html>

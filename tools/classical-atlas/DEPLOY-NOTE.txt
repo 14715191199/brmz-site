@@ -1,0 +1,7 @@
+DaviRain-Su/classic_system — 本站部署說明（離線版）
+原項目：https://github.com/DaviRain-Su/classic_system （程式碼 MIT License，Copyright (c) 2026 DaviRain-Su，見 LICENSE；原項目內容 CC BY-SA 4.0，本站未使用）
+核查方式：僅唯讀原倉庫 README.md 與 LICENSE 文本核對署名，未複製、未克隆、未運行、未構建原項目程式碼。
+本站（brmz.cn）部署調整：
+- index.html 為本站自寫的繁體離線檢索頁：易經六十四卦（文王卦序）卦名、Unicode 卦象、上下卦與自寫關鍵詞，可按卦名／編號／關鍵詞搜尋、按上下卦篩選、隨機一卦，並可跳轉錯卦與綜卦。未使用原項目白話譯文、圖譜或數據。
+- 注入懸浮返回按鈕 brmz-back「← 精品庫」/github/，頁尾保留原作者署名與源碼連結。
+- 全部在本機瀏覽器運行，離線可用，不上傳資料，無統計、無自動跳轉。內容為傳統文化參考，不構成決策建議。

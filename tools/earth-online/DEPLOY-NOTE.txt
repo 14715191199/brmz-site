@@ -1,0 +1,7 @@
+Lyrapower/earth-online-guide — 本站部署說明（離線版）
+原項目：https://github.com/Lyrapower/earth-online-guide （程式碼 MIT License，Copyright (c) 2026 Lyrapower，見 LICENSE；文本數據 CC0，古籍原文屬公版）
+核查方式：僅唯讀原倉庫 README.md 與 LICENSE 文本核對署名，未複製、未克隆、未運行、未構建原項目程式碼。
+本站（brmz.cn）部署調整：
+- index.html 為本站自寫的繁體離線節選閱讀頁：道德經／孫子兵法／莊子／周易／山海經／黃帝內經／史記公版原文節選（繁體），附本站自寫導讀；支援跨書名句搜尋、字號調整、夜墨／宣紙模式、瀏覽器語音朗讀，閱讀書目記於本機。未使用原項目數據檔、插畫或音檔。《黃帝內經》節選為古籍原文，非醫療建議。
+- 注入懸浮返回按鈕 brmz-back「← 精品庫」/github/，頁尾保留原作者署名與源碼連結。
+- 全部在本機瀏覽器運行，離線可用，不上傳資料，無統計、無自動跳轉。

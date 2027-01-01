@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地球Online · 玩家指南 — 國學閱讀（離線節選版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:"Noto Serif TC","Songti TC","PingFang TC",serif;line-height:1.9;transition:background .3s,color .3s}
+body.paper{background:#f4ecd8;color:#2b2418}
+body.paper .card{background:#fbf6e9;border-color:#d8c9a3}body.paper h1,body.paper h2{color:#8a6d1f}
+body.paper .tab{border-color:#c9b586;color:#6b5518}body.paper .tab.on{background:#8a6d1f;color:#fff}
+body.paper input{background:#fffdf4;color:#2b2418;border-color:#d8c9a3}
+header,footer{text-align:center;padding:28px 16px 10px}h1{color:#d4af37;font-size:28px;margin:0 0 6px}.sub,.muted{opacity:.78}
+main{max-width:880px;margin:0 auto;padding:8px 16px 36px}a{color:#d4af37}footer{font-size:.86em;opacity:.88;padding-bottom:34px}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:14px;padding:20px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+body.paper .notice{background:#f7ecc8;color:#6b5518}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.tab{background:transparent;color:#d4af37;border:1px solid #d4af37;border-radius:999px;padding:8px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+.tab.on{background:#d4af37;color:#141b3d;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:999px;padding:8px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+input{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:999px;padding:9px 16px;font-size:15px;width:min(340px,80vw);font-family:inherit}
+h2{color:#d4af37;font-size:21px;margin:0 0 4px}.src{font-size:.88em;opacity:.75;margin-bottom:12px}
+.text{font-size:19px;white-space:pre-wrap}.text mark{background:#d4af37;color:#141b3d;border-radius:3px;padding:0 2px}
+.guide{border-top:1px dashed #8a7a45;margin-top:16px;padding-top:12px;font-size:.95em;opacity:.92}
+.chap{cursor:pointer;text-decoration:underline dotted}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>📚 地球Online · 玩家指南</h1><p class="sub">這個世界沒有新手教程，兩千年前的老玩家留下了攻略 —— 國學古籍節選閱讀</p></header>
+<main>
+<div class="notice">本站為自寫的離線節選演示頁：所選皆為公版古籍原文（繁體），導讀為本站自寫。原項目收錄七部書全文、中英對照與朗讀，請至原項目閱讀完整版。《黃帝內經》為古籍原文，不是醫療建議。</div>
+<div class="tabs" id="tabs"></div>
+<div class="row"><input id="q" type="search" placeholder="搜尋名句，如：上善若水／知彼知己">
+<button type="button" id="fontBtn">字號 A+</button>
+<button type="button" id="paperBtn">宣紙模式</button>
+<button type="button" id="speakBtn">🔊 朗讀本篇</button></div>
+<p class="muted" style="text-align:center" id="hits"></p>
+<div id="list"></div>
+</main>
+<footer>原項目 <a href="https://github.com/Lyrapower/earth-online-guide" target="_blank" rel="noopener">Lyrapower/earth-online-guide</a>（作者 Lyrapower，程式碼 MIT License，見 LICENSE；原項目文本數據以 CC0 發布，古籍原文與早期英譯屬公版），本站部署供學習交流。</footer>
+<script>
+"use strict";
+const BOOKS=[
+{id:"ddj",name:"道德經",zone:"壹 · 世界觀",chapters:[
+ {t:"第一章",x:"道可道，非常道；名可名，非常名。無名，天地之始；有名，萬物之母。故常無欲，以觀其妙；常有欲，以觀其徼。此兩者，同出而異名，同謂之玄。玄之又玄，眾妙之門。",g:"開卷先立界：能說出口的道，已不是恆常之道。讀此書宜放下「抓結論」的心，先看它如何看。"},
+ {t:"第八章",x:"上善若水。水善利萬物而不爭，處眾人之所惡，故幾於道。居善地，心善淵，與善仁，言善信，政善治，事善能，動善時。夫唯不爭，故無尤。",g:"水往低處走，卻滋養萬物。不爭不是退讓，而是把位置放對了，事情自然順。"},
+ {t:"第三十三章",x:"知人者智，自知者明。勝人者有力，自勝者強。知足者富。強行者有志。不失其所者久。死而不亡者壽。",g:"向外看人是聰明，向內看清自己才是明。真正的強，是勝過昨天的自己。"},
+ {t:"第七十六章（節）",x:"人之生也柔弱，其死也堅強。草木之生也柔脆，其死也枯槁。故堅強者死之徒，柔弱者生之徒。",g:"柔弱不是弱，是還在生長的狀態。僵硬到不能轉圜，往往已是衰敗的開始。"}]},
+{id:"sunzi",name:"孫子兵法",zone:"貳 · 策略手冊",chapters:[
+ {t:"始計第一（節）",x:"兵者，國之大事，死生之地，存亡之道，不可不察也。",g:"先講分量：大事不可輕率，凡事動手之前，先算清楚代價。"},
+ {t:"謀攻第三（節）",x:"知彼知己，百戰不殆；不知彼而知己，一勝一負；不知彼，不知己，每戰必殆。",g:"名句的重點不在「百戰」，而在先把雙方都看清。資訊不全時，最危險的是自信。"},
+ {t:"謀攻第三（節）",x:"是故百戰百勝，非善之善者也；不戰而屈人之兵，善之善者也。",g:"最高明的勝，是不必交鋒。放到日常：能把衝突化解在發生之前，勝過事後贏得漂亮。"},
+ {t:"虛實第六（節）",x:"夫兵形象水，水之形，避高而趨下；兵之形，避實而擊虛。水因地而制流，兵因敵而制勝。",g:"水無常形，勢無常法。方法要隨情境調整，死守一招最容易被看穿。"}]},
+{id:"zz",name:"莊子",zone:"伍 · 自由度",chapters:[
+ {t:"逍遙遊（節）",x:"北冥有魚，其名為鯤。鯤之大，不知其幾千里也。化而為鳥，其名為鵬。鵬之背，不知其幾千里也；怒而飛，其翼若垂天之雲。",g:"莊子一開口就把尺度拉到極大：你的煩惱，放在更大的天地裡看，還剩多少？"},
+ {t:"齊物論（節）",x:"昔者莊周夢為胡蝶，栩栩然胡蝶也，自喻適志與！不知周也。俄然覺，則蘧蘧然周也。不知周之夢為胡蝶與，胡蝶之夢為周與？",g:"莊周夢蝶問的不是真假，而是：我們憑什麼確定，醒著的這一邊就是全部？"}]},
+{id:"yi",name:"周易",zone:"陸 · 狀態機",chapters:[
+ {t:"乾卦 · 卦辭",x:"乾：元，亨，利，貞。",g:"四個字是乾卦的綱領：創始、通達、適宜、守正。剛健不是蠻幹，是有方向的進取。"},
+ {t:"坤卦 · 卦辭（節）",x:"坤：元，亨，利牝馬之貞。君子有攸往，先迷後得主，利。",g:"坤主承載與順勢：先迷後得，提醒人不要搶在時機前面。"},
+ {t:"繫辭上（節）",x:"一陰一陽之謂道。繼之者善也，成之者性也。",g:"易經的核心一句：變化來自陰陽的交替，萬事都在兩極之間流動。"}]},
+{id:"shj",name:"山海經",zone:"叁 · 地圖",chapters:[
+ {t:"南山經（節）",x:"南山經之首曰䧿山。其首曰招搖之山，臨於西海之上，多桂，多金玉。",g:"古人眼中的地理，山川與神怪並存。讀山海經，像翻一本地圖與想像交疊的圖冊。"}]},
+{id:"nj",name:"黃帝內經",zone:"肆 · 角色屬性",chapters:[
+ {t:"素問 · 上古天真論（節）",x:"上古之人，其知道者，法於陰陽，和於術數，食飲有節，起居有常，不妄作勞，故能形與神俱。",g:"古人養生的綱領很樸素：順四時、飲食有節、起居有常。此為古籍原文，非醫療建議。"}]},
+{id:"sj",name:"史記",zone:"柒 · 前人的對局",chapters:[
+ {t:"貨殖列傳（節）",x:"天下熙熙，皆為利來；天下壤壤，皆為利往。",g:"司馬遷一句話寫盡世態。讀史記，是看前人如何在同樣的局面裡做選擇。"},
+ {t:"太史公自序（節）",x:"究天人之際，通古今之變，成一家之言。",g:"這是司馬遷的寫作宣言：看天與人的關係，通曉古今的變化。"}]}
+];
+let cur=localStorage.getItem("earth-online-book")||"ddj";
+let fontSize=19;
+const tabs=document.getElementById("tabs"),list=document.getElementById("list"),q=document.getElementById("q"),hits=document.getElementById("hits");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+BOOKS.forEach(b=>{const btn=document.createElement("button");btn.type="button";btn.className="tab";btn.dataset.id=b.id;btn.textContent=b.name;btn.title=b.zone;
+ btn.addEventListener("click",()=>{cur=b.id;localStorage.setItem("earth-online-book",cur);q.value="";render();});tabs.appendChild(btn);});
+function mark(text,kw){if(!kw)return esc(text);return esc(text).split(esc(kw)).join("<mark>"+esc(kw)+"</mark>");}
+function render(){
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.id===cur));
+ const kw=q.value.trim();let html="",count=0;
+ const books=kw?BOOKS:BOOKS.filter(b=>b.id===cur);
+ books.forEach(b=>b.chapters.forEach(c=>{
+   if(kw&&!(c.x.includes(kw)||c.t.includes(kw)||b.name.includes(kw)))return;
+   count++;
+   html+='<article class="card"><h2>'+esc(b.name)+' · '+esc(c.t)+'</h2><div class="src">'+esc(b.zone)+' · 公版古籍原文（節選）</div>'
+     +'<div class="text" style="font-size:'+fontSize+'px">'+mark(c.x,kw)+'</div>'
+     +'<div class="guide"><strong>導讀：</strong>'+esc(c.g)+'</div></article>';
+ }));
+ list.innerHTML=html||'<div class="card">未找到「'+esc(kw)+'」，換個關鍵詞試試，或至原項目全文檢索。</div>';
+ hits.textContent=kw?("在七部書節選中共找到 "+count+" 篇"):"";
+}
+q.addEventListener("input",render);
+document.getElementById("fontBtn").addEventListener("click",()=>{fontSize=fontSize>=24?17:fontSize+2;render();});
+document.getElementById("paperBtn").addEventListener("click",function(){document.body.classList.toggle("paper");this.textContent=document.body.classList.contains("paper")?"夜墨模式":"宣紙模式";});
+document.getElementById("speakBtn").addEventListener("click",function(){
+ if(!("speechSynthesis" in window)){alert("此瀏覽器不支援語音朗讀");return;}
+ if(speechSynthesis.speaking){speechSynthesis.cancel();this.textContent="🔊 朗讀本篇";return;}
+ const book=BOOKS.find(b=>b.id===cur);
+ const u=new SpeechSynthesisUtterance(book.name+"。"+book.chapters.map(c=>c.t+"。"+c.x).join(" "));
+ u.lang="zh-TW";u.rate=0.85;u.onend=()=>{this.textContent="🔊 朗讀本篇";};
+ this.textContent="⏹ 停止朗讀";speechSynthesis.speak(u);
+});
+render();
+</script></body></html>
