@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>嘉名 ai-chinese-naming · 本地起名（離線版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:27px;margin:0 0 8px}.sub,.muted{opacity:.78}
+main{max-width:880px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.86em;opacity:.85}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+label{display:block;margin:10px 0 4px;font-size:.92em}input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:disabled{opacity:.45}.err{color:#ff9c9c}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #2a3468;padding:7px;text-align:center}th{color:#d4af37}
+h2{color:#d4af37;font-size:19px}.checks{display:flex;gap:14px;flex-wrap:wrap}.checks label{display:flex;gap:5px;align-items:center;margin:4px 0}.checks input{width:auto}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>嘉名 · 中文起名</h1><p class="sub">本地字符級生成 · 五行／偏旁／性別傾向篩選 · 詩經楚辭典故</p></header>
+<main>
+<div class="notice">本站僅運行離線部分；AI功能需自行下載源碼對接。（原項目為 Tauri 桌面應用，「問墨深思」AI 深度起名需自備 OpenAI 兼容接口；本站以瀏覽器運行其本地字典數據做字符級生成，AI 功能需自行下載源碼對接。）</div>
+<div class="card">
+<div class="row">
+<div><label for="surname">姓氏</label><input id="surname" maxlength="2" value="顧"></div>
+<div><label for="gender">性別傾向</label><select id="gender"><option value="any">不限</option><option value="female">偏女性</option><option value="male">偏男性</option></select></div>
+<div><label for="len">名字字數</label><select id="len"><option value="2">雙字名</option><option value="1">單字名</option></select></div>
+<div><label for="radical">偏旁部首（選填，如 氵、木、玉）</label><input id="radical" maxlength="2" placeholder="不限"></div>
+</div>
+<label>喜用五行（選填，勾選後按五行篩選）</label>
+<div class="checks" id="wx"></div>
+<button id="go" type="button" disabled>字典載入中…</button>
+<p class="muted" id="status">經 jsDelivr CDN 載入原項目內置漢字字典 dict.json（約 3.4 MB）與詩詞庫 poems.json，生成全部在本機完成。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+</main>
+<footer>原項目 <a href="https://github.com/cicbyte/ai-chinese-naming" target="_blank" rel="noopener">cicbyte/ai-chinese-naming</a>（MIT License，見 LICENSE；字典數據來源 pypinyin／cnchar 等，見原項目說明），本站部署供學習交流。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('wx').innerHTML=['金','木','水','火','土'].map(e=>'<label><input type="checkbox" value="'+e+'">'+e+'</label>').join('');
+let chars=[],poemChars=new Set(),poems=[];
+const BASE='https://cdn.jsdelivr.net/gh/cicbyte/ai-chinese-naming@5730237/src-tauri/data/';
+async function load(){
+  const [d,p]=await Promise.all([
+    fetch(BASE+'dict.json').then(r=>{if(!r.ok)throw new Error('dict.json 載入失敗 HTTP '+r.status);return r.json();}),
+    fetch(BASE+'poems.json').then(r=>r.ok?r.json():[]).catch(()=>[])
+  ]);
+  chars=d.characters||[];
+  poems=Array.isArray(p)?p:[];
+  for(const poem of poems)for(const line of (poem.lines||[]))for(const ch of line)poemChars.add(ch);
+}
+load().then(()=>{
+  $('go').disabled=false;$('go').textContent='研墨起名';
+  $('status').textContent='字典已載入（'+chars.length+' 字），生成全部在本機完成，不上傳資料。';
+}).catch(e=>{$('status').textContent='';$('err').textContent=e.message||String(e);});
+function originOf(name){
+  for(const poem of poems){
+    for(const line of (poem.lines||[])){
+      if([...name].every(ch=>line.includes(ch)))return{line,display:poem.display||poem.title||''};
+    }
+  }
+  return null;
+}
+$('go').addEventListener('click',()=>{
+  $('err').textContent='';$('out').innerHTML='';
+  try{
+    const surname=$('surname').value.trim();
+    if(!surname)throw new Error('請填姓氏');
+    const wx=[...$('wx').querySelectorAll('input:checked')].map(i=>i.value);
+    const radical=$('radical').value.trim();
+    const gender=$('gender').value;
+    let pool=chars.filter(c=>c.char&&c.char!==surname);
+    if(gender==='male')pool=pool.filter(c=>(c.genderBias||0)>=0);
+    if(gender==='female')pool=pool.filter(c=>(c.genderBias||0)<=0);
+    if(wx.length)pool=pool.filter(c=>wx.includes(c.wuxing));
+    if(radical)pool=pool.filter(c=>c.radical===radical);
+    if(!pool.length)throw new Error('篩選條件下無可用字，請放寬五行或偏旁');
+    // 加權抽樣：性別傾向、詩經楚辭命中加權（與原項目本地生成器同思路）
+    const weight=c=>{
+      let w=1;
+      if(poemChars.has(c.char))w+=0.5;
+      const bias=typeof c.genderBias==='number'?c.genderBias:0;
+      if(gender==='female'&&bias<0)w+=0.2;
+      if(gender==='male'&&bias>0)w+=0.2;
+      if(c.rarityLevel==='rare'||c.rarityLevel==='very_rare')w*=0.4;
+      return w;
+    };
+    const pick=()=>{
+      let total=0;for(const c of pool)total+=weight(c);
+      let x=Math.random()*total;
+      for(const c of pool){x-=weight(c);if(x<=0)return c;}
+      return pool[pool.length-1];
+    };
+    const len=Number($('len').value),seen=new Set(),rows=[];
+    for(let tries=0;tries<400&&rows.length<12;tries++){
+      const given=Array.from({length:len},pick);
+      const name=given.map(c=>c.char).join('');
+      if(seen.has(name)||(len===2&&given[0].char===given[1].char))continue;
+      seen.add(name);rows.push({name,given});
+    }
+    $('out').innerHTML='<div class="card"><h2>候選名</h2>'
+      +'<table><tr><th>名字</th><th>拼音</th><th>五行</th><th>筆畫</th><th>偏旁</th><th>典故</th></tr>'
+      +rows.map(r=>{const o=originOf(r.name);
+        return '<tr><td><b>'+esc(surname+r.name)+'</b></td><td>'+esc(r.given.map(c=>c.pinyin||'').join(' '))+'</td><td>'
+        +esc(r.given.map(c=>c.wuxing||'—').join('／'))+'</td><td>'+esc(r.given.map(c=>c.strokeCount??'—').join('／'))+'</td><td>'
+        +esc(r.given.map(c=>c.radical||'—').join('／'))+'</td><td style="text-align:left">'
+        +(o?esc(o.line)+'<br><small>'+esc(o.display)+'</small>':(r.given.some(c=>poemChars.has(c.char))?'單字見於詩經楚辭':'—'))+'</td></tr>';}).join('')
+      +'</table><p class="muted">再點一次「研墨起名」可換一批。AI 深度起名與多輪對話需自行下載源碼對接。</p></div>';
+  }catch(e){$('err').textContent=e.message||String(e);}
+});
+</script></body></html>

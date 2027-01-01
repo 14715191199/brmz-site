@@ -1,0 +1,8 @@
+East-ES/shanyin-skills 山隱觀 — 本站部署說明（離線版）
+原項目：https://github.com/East-ES/shanyin-skills （MIT License，見 LICENSE）
+上游版本：4f6117f（jsDelivr 以此提交載入原邏輯/數據，二進制與大數據不入本站倉庫）
+提示：本站僅運行離線部分；AI功能需自行下載源碼對接。
+本站（brmz.cn）部署調整：
+- 原項目為供 AI 助手調用的七個計算 Skills（Node 腳本回傳 JSON），另有雲端深度解讀。本站新寫繁體演示頁，經 jsDelivr CDN 載入原 skills/shanyin-bazi 與 shanyin-calendar 的 calendar.json 曆表，將 src/ 八字/五行/生肖/曆法/合婚/易經計算邏輯移植到瀏覽器運行（UTC+8，1901-2100，23 時換日）；AI 解讀需自行下載源碼對接。已檢查所載數據無統計、無自動跳轉；原 README 連結的外部站點未部署、未跳轉。
+- index.html 為本站新寫的繁體演示頁，注入懸浮返回按鈕 brmz-back「← 精品庫」/github/；引擎文字保留原項目原文（簡體數據不改寫）
+- 計算全部在瀏覽器本機完成，不上傳個人資料；需能連通 jsDelivr CDN 載入原邏輯/數據

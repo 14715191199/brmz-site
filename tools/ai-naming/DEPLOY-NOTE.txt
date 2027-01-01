@@ -1,0 +1,8 @@
+cicbyte/ai-chinese-naming 嘉名 — 本站部署說明（離線版）
+原項目：https://github.com/cicbyte/ai-chinese-naming （MIT License，見 LICENSE）
+上游版本：5730237（jsDelivr 以此提交載入原邏輯/數據，二進制與大數據不入本站倉庫）
+提示：本站僅運行離線部分；AI功能需自行下載源碼對接。
+本站（brmz.cn）部署調整：
+- 原項目為 Tauri 桌面應用（Vue 前端 + Rust 後端），「問墨深思」AI 深度起名走 OpenAI 兼容協議需自備接口。本站新寫繁體演示頁，經 jsDelivr CDN 載入原 src-tauri/data/dict.json（約 3.4MB 漢字字典）與 poems.json（詩經楚辭），按原 generator.rs 本地生成器思路（性別軟過濾、五行/偏旁篩選、詩詞命中加權抽樣）在瀏覽器生成候選名；AI 功能需自行下載源碼對接。字典數據來源 pypinyin/cnchar 等見原項目說明。已檢查所載數據無統計、無自動跳轉。
+- index.html 為本站新寫的繁體演示頁，注入懸浮返回按鈕 brmz-back「← 精品庫」/github/；引擎文字保留原項目原文（簡體數據不改寫）
+- 計算全部在瀏覽器本機完成，不上傳個人資料；需能連通 jsDelivr CDN 載入原邏輯/數據

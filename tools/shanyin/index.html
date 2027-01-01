@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山隱觀 shanyin-skills · 八字／生肖／曆法／易經（離線版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:27px;margin:0 0 8px}.sub,.muted{opacity:.78}
+main{max-width:880px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.86em;opacity:.85}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+label{display:block;margin:10px 0 4px;font-size:.92em}input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:disabled{opacity:.45}.err{color:#ff9c9c}.big{font-size:26px;text-align:center;color:#d4af37}
+h2{color:#d4af37;font-size:19px}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>山隱觀 shanyin-skills</h1><p class="sub">八字四柱 · 五行 · 生肖 · 農曆節氣 · 生肖合婚 · 易經卦象</p></header>
+<main>
+<div class="notice">本站僅運行離線部分；AI功能需自行下載源碼對接。（原項目為供 AI 助手調用的計算 Skills，另有雲端深度解讀；本站以瀏覽器運行其離線曆法數據與計算邏輯，AI 解讀需自行下載源碼對接。）</div>
+<div class="card">
+<h2>八字／生肖／曆法</h2>
+<div class="row">
+<div><label for="dt">日期時間（UTC+8，1901–2100）</label><input id="dt" type="datetime-local" value="2027-02-05T12:00"></div>
+<div><label for="pair">生肖合婚（選填，如 鼠牛）</label><input id="pair" maxlength="2" placeholder="鼠牛"></div>
+</div>
+<label for="lines">易經六爻（選填，自下而上六個數字 6–9，如 977888）</label>
+<input id="lines" maxlength="6" placeholder="977888">
+<button id="go" type="button" disabled>曆法數據載入中…</button>
+<p class="muted" id="status">經 jsDelivr CDN 載入原項目 calendar.json 曆表，計算全部在本機完成。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+</main>
+<footer>原項目 <a href="https://github.com/East-ES/shanyin-skills" target="_blank" rel="noopener">East-ES/shanyin-skills</a>（山隱觀，MIT License，見 LICENSE），本站部署供學習交流。曆法按 UTC+8 標準時，不含真太陽時校正。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let table=null;
+Promise.all([
+  fetch('https://cdn.jsdelivr.net/gh/East-ES/shanyin-skills@4f6117f/skills/shanyin-bazi/scripts/calendar.json'),
+  fetch('https://cdn.jsdelivr.net/gh/East-ES/shanyin-skills@4f6117f/skills/shanyin-calendar/scripts/calendar.json')
+].map(p=>p.then(r=>{if(!r.ok)throw new Error('calendar.json 載入失敗 HTTP '+r.status);return r.json();})))
+.then(([a,b])=>{table={...a,...b};$('go').disabled=false;$('go').textContent='計算';
+  $('status').textContent='曆表已載入，計算全部在本機完成，不上傳資料。';})
+.catch(e=>{$('status').textContent='';$('err').textContent=e.message||String(e);});
+const animals='鼠牛虎兔龍蛇馬羊猴雞狗豬';
+const animalsS='鼠牛虎兔龙蛇马羊猴鸡狗猪';
+const stems='甲乙丙丁戊己庚辛壬癸',branches='子丑寅卯辰巳午未申酉戌亥';
+const mod=(n,m)=>((n%m)+m)%m;
+const ganzhi=n=>stems[mod(n,10)]+branches[mod(n,12)];
+const dayMs=86400000;
+function parseDay(value){
+  if(!/^\d{4}-\d\d-\d\d$/.test(value))throw new Error('日期格式應為 YYYY-MM-DD');
+  const[y,m,d]=value.split('-').map(Number);
+  const stamp=Date.UTC(y,m-1,d);
+  if(y<1901||y>2100||new Date(stamp).toISOString().slice(0,10)!==value)
+    throw new Error('請填 1901–2100 年的有效日期');
+  return{y,m,d,stamp};
+}
+function animalYear(day){
+  const{y,stamp}=day;
+  const newYear=table.starts[y-1901];
+  const year=y-Number(stamp<Date.parse(newYear));
+  return{animal:animals[(year-4)%12],year,stemBranch:ganzhi(year-4),springFestival:newYear};
+}
+const elements='木火土金水';
+const terms='小寒 立春 驚蟄 清明 立夏 芒種 小暑 立秋 白露 寒露 立冬 大雪'.split(' ');
+function summarize(pillars){
+  const counts=Object.fromEntries([...elements].map(e=>[e,0]));
+  const stemElement=c=>elements[Math.floor(stems.indexOf(c)/2)];
+  for(const[a,b]of pillars){
+    counts[stemElement(a)]++;
+    counts['水土木木土火火土金金土水'[branches.indexOf(b)]]++;
+  }
+  return{dayElement:stemElement(pillars[2][0]),counts};
+}
+function pillarsOf(dateStr,clock){
+  const day=parseDay(dateStr);
+  const{y,m,d,stamp}=day;
+  const[hour,min,sec=0]=(clock||'00:00').split(':').map(Number);
+  const cut=table.cuts[y-1901][m-1];
+  const sameDay=Math.floor(cut/86400)===d;
+  const before=d*86400+hour*3600+min*60+sec<cut;
+  const dn=(stamp-Date.UTC(2000,0,7))/dayMs+Number(hour===23);
+  const variants=(!clock&&sameDay?[true,false]:[before]).map(prior=>{
+    const month=m-Number(prior);
+    const year=y-Number(month<2);
+    const pillars=[ganzhi(year-4),ganzhi((year-4)*12+2+mod(month-2,12)),ganzhi(dn)];
+    if(clock){
+      const h=Math.floor((hour+1)/2)%12;
+      pillars.push(stems[mod(2*dn+h,10)]+branches[h]);
+    }
+    return{period:prior?'交節前':'交節後',pillars,...summarize(pillars)};
+  });
+  return{day,variants,monthBoundary:terms[m-1],
+    boundaryTimeOnDate:sameDay?new Date((cut%86400)*1000).toISOString().slice(11,19):null,
+    lunarZodiac:animalYear(day)};
+}
+function lunarOf(dateStr){
+  const{y,stamp}=parseDay(dateStr);
+  const ordinal=stamp/dayMs;
+  const[start,year,signedMonth]=table.months.findLast(([from])=>from<=ordinal);
+  const events=table.solar[y-1901].map((value,i)=>({
+    term:table.labels[i],wallTime:new Date(value*1000).toISOString().slice(0,19)+'+08:00'}));
+  return{lunar:{year,month:Math.abs(signedMonth),leap:signedMonth<0,day:ordinal-start+1},
+    termsOnDay:events.filter(e=>e.wallTime.startsWith(dateStr))};
+}
+function compatibility(raw){
+  const conv={'龍':'龙','馬':'马','雞':'鸡','豬':'猪'};
+  const idOf=ch=>animalsS.indexOf(conv[ch]||ch);
+  const[a,b]=[...raw].map(idOf);
+  if(a<0||b<0)throw new Error('生肖合婚請填兩個生肖，如 鼠牛');
+  const n=Math.abs(a-b);
+  const relation=!n?'同生肖':(a+b)%12===1?'六合':n%4===0?'三合中的兩支':n===6?'六沖':'其他';
+  return animals[a]+'（'+branches[a]+'）與 '+animals[b]+'（'+branches[b]+'）：'+relation;
+}
+function iching(raw){
+  if(!/^[6789]{6}$/.test(raw))throw new Error('易經六爻請填六個 6–9 的數字');
+  const order=[7,3,5,1,6,2,4,0];
+  const numbers=[[1,43,14,34,9,5,26,11],[10,58,38,54,61,60,41,19],[13,49,30,55,37,63,22,36],
+    [25,17,21,51,42,3,27,24],[44,28,50,32,57,48,18,46],[6,47,64,40,59,29,4,7],
+    [33,31,56,62,53,39,52,15],[12,45,35,16,20,8,23,2]];
+  const titles='乾 坤 屯 蒙 需 訟 師 比 小畜 履 泰 否 同人 大有 謙 豫 隨 蠱 臨 觀 噬嗑 賁 剝 復 無妄 大畜 頤 大過 坎 離 鹹 恆 遁 大壯 晉 明夷 家人 睽 蹇 解 損 益 夬 姤 萃 升 困 井 革 鼎 震 艮 漸 歸妹 豐 旅 巽 兌 渙 節 中孚 小過 既濟 未濟'.split(' ');
+  const images='天 澤 火 雷 風 水 山 地'.split(' ');
+  const identify=lines=>{
+    const trigram=i=>order.indexOf(lines[i]%2+2*(lines[i+1]%2)+4*(lines[i+2]%2));
+    const lower=trigram(0),upper=trigram(3);
+    const number=numbers[lower][upper];
+    return{number,name:titles[number-1],lower:images[lower],upper:images[upper]};
+  };
+  const lines=[...raw].map(Number);
+  const moving=lines.flatMap((n,i)=>n===6||n===9?[i+1]:[]);
+  const changed=lines.map(n=>n===6?7:n===9?8:n);
+  const o=identify(lines),r=identify(changed);
+  return'本卦：第 '+o.number+' 卦 '+o.name+'（上'+o.upper+'下'+o.lower+'）'
+    +(moving.length?'，動爻 '+moving.join('、')+'，變卦：第 '+r.number+' 卦 '+r.name:'，無動爻');
+}
+$('go').addEventListener('click',()=>{
+  $('err').textContent='';$('out').innerHTML='';
+  try{
+    const v=$('dt').value;if(!v)throw new Error('請填日期時間');
+    const dateStr=v.slice(0,10),clock=v.slice(11,16);
+    const r=pillarsOf(dateStr,clock),l=lunarOf(dateStr);
+    let h='<div class="card"><div class="big">'+esc(r.variants[0].pillars.join('　'))+'</div>';
+    h+='<p style="text-align:center">日主五行 '+esc(r.variants[0].dayElement)
+      +'　五行計數 '+esc(Object.entries(r.variants[0].counts).map(([k,n])=>k+n).join(' '))
+      +'<br>農曆 '+l.lunar.year+' 年'+(l.lunar.leap?'閏':'')+l.lunar.month+' 月 '+l.lunar.day+' 日'
+      +'　生肖 '+esc(r.lunarZodiac.animal)+'（'+esc(r.lunarZodiac.stemBranch)+'年，春節 '+esc(r.lunarZodiac.springFestival)+'）'
+      +'<br>當月節氣界：'+esc(r.monthBoundary)+(r.boundaryTimeOnDate?'（當日 '+esc(r.boundaryTimeOnDate)+' 交節）':'')
+      +(l.termsOnDay.length?'<br>當日節氣：'+esc(l.termsOnDay.map(e=>e.term+' '+e.wallTime.slice(11,19)).join('、')):'')
+      +'</p>';
+    if(r.variants.length>1)h+='<p>交節當日兩種可能：'+r.variants.map(x=>esc(x.period+' '+x.pillars.join(' '))).join('；')+'</p>';
+    if($('pair').value.trim())h+='<p><b>生肖合婚</b>：'+esc(compatibility($('pair').value.trim()))+'</p>';
+    if($('lines').value.trim())h+='<p><b>易經</b>：'+esc(iching($('lines').value.trim()))+'</p>';
+    h+='</div>';
+    $('out').innerHTML=h;
+  }catch(e){$('err').textContent=e.message||String(e);}
+});
+</script></body></html>
