@@ -1,0 +1,1 @@
+import{aF as t,aE as a,cD as o}from"./index-D7uc1Myp.js";function s(e){const i=t(a(new Date(e.startTimestamp),e.timezone)).replace("T"," "),n=t(a(new Date(e.endTimestamp),e.timezone)).replace("T"," ");return`[${i}, ${n}) UTC${o(e.timezone)}`}export{s as f};

@@ -1,0 +1,10 @@
+命語 mingyu — 本站部署說明
+原項目：https://github.com/Brhiza/mingyu （MIT License，見 LICENSE）
+原作者：Brhiza
+部署版本 commit：20517496427d1b23272c81488a6e580551697412（v2.2.3）
+本站（brmz.cn）部署調整：
+- Vite base 改為相對路徑 ./；前端路由與靜態數據路徑加 /tools/mingyu 前綴適配子目錄部署
+- 牌面/儀式圖片與視頻、favicon 等二進制資源經 jsDelivr CDN 載入原倉庫 public/ 文件
+- 未發現統計/跳轉腳本；左上角注入返回精品庫按鈕
+- 需後端 Worker 的功能（AI 對話、/api、/mcp、skill zip 下載）在本站靜態部署下不可用；PWA 離線包未啟用（sw.js 為空操作）
+- 其餘代碼與原項目一致，版權歸原作者所有
