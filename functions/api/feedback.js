@@ -14,7 +14,7 @@ export async function onRequestPost(context) {
     headers: { 'Authorization': `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: '本然明照反饋 <onboarding@resend.dev>',
-      to: ['wu108168@gmail.com'],
+      to: ['576557348@qq.com'],
       subject: '本然明照意見反饋',
       text: `暱稱：${name}\n聯繫方式：${contact}\n\n內容：\n${content}`
     })
