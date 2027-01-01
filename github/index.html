@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>玄學開源精品庫 · 本然明照 — brmz.cn</title>
+<meta name="description" content="大玄精選的 GitHub 開源玄學工具：八字排盤、紫微斗數、六爻梅花、塔羅、奇門遁甲、星盤、風水羅盤與姓名學，附倉庫連結、許可證與部署狀態。">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 22px}
+.filters button{cursor:pointer;font-family:inherit;font-size:15px;padding:8px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text)}
+.filters button:hover{border-color:var(--gold)}
+.filters button.active{background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;border-color:var(--gold)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.meta .tag{margin-top:0}
+.repo{display:inline-block;margin-top:14px;word-break:break-all}
+.count{text-align:center;color:var(--muted);margin-bottom:16px}
+.card[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<header id="topbar">
+  <a class="brand" href="../"><span class="brand-seal">明</span><span>本然明照<small>brmz.cn</small></span></a>
+  <nav>
+    <a href="../#tools">工具</a><a href="./">開源精品庫</a><a href="../guestbook/">留言板</a><a href="../#about">關於</a><a href="../#contact">聯繫</a>
+  </nav>
+</header>
+<main>
+<section class="hero" style="padding-bottom:0">
+  <p class="hero-en">OPEN SOURCE COLLECTION</p>
+  <h1 style="font-size:clamp(38px,9vw,64px)">玄學開源精品庫</h1>
+  <p class="hero-sub">站在開源的肩膀上 · 好工具一起用</p>
+  <p class="hero-desc">這裏收錄大玄從 GitHub 精選的開源玄學工具：八字、紫微、六爻梅花、塔羅、奇門、星盤、風水與姓名學。
+  每個工具都附原倉庫連結與許可證，部署到本站時保留原作者署名。標示「待部署」的，會陸續上線到本站子目錄。</p>
+</section>
+
+<div class="filters" role="tablist" aria-label="分類篩選">
+  <button type="button" class="active" data-filter="all">全部</button>
+  <button type="button" data-filter="bazi">八字</button>
+  <button type="button" data-filter="ziwei">紫微</button>
+  <button type="button" data-filter="zhanbu">占卜</button>
+  <button type="button" data-filter="tarot">塔羅</button>
+  <button type="button" data-filter="fengshui">風水</button>
+  <button type="button" data-filter="other">其他</button>
+</div>
+<p class="count" id="count"></p>
+
+<div class="grid" id="cards">
+  <article class="card" data-cat="zhanbu">
+    <span class="big">🪙</span><h3>天衍 DESTINY</h3>
+    <p>六爻與梅花易數占卜，原生 HTML/CSS/JS，帶 Three.js 3D 銅錢搖卦效果，無需構建即可部署。</p>
+    <div class="meta"><span class="tag">占卜</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/Amres-1696/Divination" target="_blank" rel="noopener">github.com/Amres-1696/Divination</a>
+  </article>
+
+  <article class="card" data-cat="zhanbu fengshui">
+    <span class="big">🧭</span><h3>yaogua · 六爻與風水羅盤</h3>
+    <p>一倉兩工具：六爻起卦排盤，加風水羅盤與九宮飛星子頁，純靜態 HTML 直接部署。</p>
+    <div class="meta"><span class="tag">占卜</span><span class="tag">風水</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/Skywalkerhm/yaogua" target="_blank" rel="noopener">github.com/Skywalkerhm/yaogua</a>
+  </article>
+
+  <article class="card" data-cat="other">
+    <span class="big">🕯️</span><h3>燭微命盤</h3>
+    <p>23 套命理體系全家桶，單文件約 3.3MB、零依賴，放進子目錄就能用，適合一站玩全套。</p>
+    <div class="meta"><span class="tag">綜合</span><span class="tag">MIT</span><span class="tag">★ 18</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/xuanfu-web/dsh-metaphysics" target="_blank" rel="noopener">github.com/xuanfu-web/dsh-metaphysics</a>
+  </article>
+
+  <article class="card" data-cat="other">
+    <span class="big">📿</span><h3>命語 mingyu</h3>
+    <p>48 項術數綜合工具，純本地 Web 運行，支持一鍵部署到 Cloudflare，功能覆蓋最全。</p>
+    <div class="meta"><span class="tag">綜合</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/Brhiza/mingyu" target="_blank" rel="noopener">github.com/Brhiza/mingyu</a>
+  </article>
+
+  <article class="card" data-cat="ziwei">
+    <span class="big">🔮</span><h3>iztro · 紫微斗數</h3>
+    <p>紫微斗數排盤行業標準庫，支持繁體中文，可用 script 直接引入，再套本站盤面介面。</p>
+    <div class="meta"><span class="tag">紫微</span><span class="tag">MIT</span><span class="tag">★ 4,601</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/sylarLong/iztro" target="_blank" rel="noopener">github.com/sylarLong/iztro</a>
+  </article>
+
+  <article class="card" data-cat="bazi other">
+    <span class="big">☯️</span><h3>lunar-javascript · 八字與黃曆</h3>
+    <p>八字排盤與黃曆的底層庫：宜忌、吉神方位、衝煞、納音、建除十二神全有，純 JS 零依賴。</p>
+    <div class="meta"><span class="tag">八字</span><span class="tag">黃曆</span><span class="tag">MIT</span><span class="tag">★ 1,782</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener">github.com/6tail/lunar-javascript</a>
+  </article>
+
+  <article class="card" data-cat="tarot">
+    <span class="big">🃏</span><h3>anois/tarot · 3D 塔羅</h3>
+    <p>3D 塔羅抽牌，14 種牌陣，中文牌義齊全，純前端構建後靜態部署。</p>
+    <div class="meta"><span class="tag">塔羅</span><span class="tag">MIT（README 稱）</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/anois/tarot" target="_blank" rel="noopener">github.com/anois/tarot</a>
+  </article>
+
+  <article class="card" data-cat="other">
+    <span class="big">🌀</span><h3>qfdk/qimen · 奇門遁甲</h3>
+    <p>奇門遁甲排盤，曆法基於 lunar-javascript；原版帶後端，排盤邏輯可移植到前端改造。</p>
+    <div class="meta"><span class="tag">奇門</span><span class="tag">MIT</span><span class="tag">★ 215</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/qfdk/qimen" target="_blank" rel="noopener">github.com/qfdk/qimen</a>
+  </article>
+
+  <article class="card" data-cat="other">
+    <span class="big">✨</span><h3>CircularNatalHoroscopeJS · 星盤</h3>
+    <p>西洋占星本命盤計算庫：行星、宮位與相位，許可證最寬鬆，套上本站介面即可用。</p>
+    <div class="meta"><span class="tag">星盤</span><span class="tag">Unlicense</span><span class="tag">★ 381</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/0xStarcat/CircularNatalHoroscopeJS" target="_blank" rel="noopener">github.com/0xStarcat/CircularNatalHoroscopeJS</a>
+  </article>
+
+  <article class="card" data-cat="zhanbu">
+    <span class="big">🎋</span><h3>一念六爻 liuyao-tool</h3>
+    <p>六爻納甲排盤工具，純靜態加 PWA，構建一次產物即可部署，手機上也能裝。</p>
+    <div class="meta"><span class="tag">占卜</span><span class="tag">MIT</span><span class="tag">★ 17</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/1eakkkk/liuyao-tool" target="_blank" rel="noopener">github.com/1eakkkk/liuyao-tool</a>
+  </article>
+
+  <article class="card" data-cat="other">
+    <span class="big">✍️</span><h3>shunshi · 姓名學</h3>
+    <p>康熙筆畫五格、三才配置與 81 數理姓名學核心包，套上本站頁面即可做姓名測算。</p>
+    <div class="meta"><span class="tag">姓名學</span><span class="tag">MIT</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/shunshi-ai/naming-mcp" target="_blank" rel="noopener">github.com/shunshi-ai/naming-mcp</a>
+  </article>
+
+  <article class="card" data-cat="ziwei">
+    <span class="big">🌌</span><h3>ziwei-star-chart · 紫微星盤</h3>
+    <p>零依賴純前端紫微斗數排盤，雙擊 index.html 就能跑，部署前先核對許可證文件。</p>
+    <div class="meta"><span class="tag">紫微</span><span class="tag">MIT（README 稱）</span><span class="tag">★ 待核實</span><span class="tag">待部署</span></div>
+    <a class="repo" href="https://github.com/git-mark123/ziwei-star-chart" target="_blank" rel="noopener">github.com/git-mark123/ziwei-star-chart</a>
+  </article>
+</div>
+
+<p class="muted center" style="margin-top:26px">以上工具版權歸原作者所有，本站僅作精選收錄與引流，部署時保留原作者署名與許可證。<br>
+玄學內容為傳統文化與娛樂參考，不承諾改命，不構成醫療或投資建議。</p>
+</main>
+<footer>© 2027 本然明照 · 大玄 · brmz.cn<br>
+<span class="muted">由大玄整理 · 代碼地址：<a href="https://github.com/14715191199/brmz-site">github.com/14715191199/brmz-site</a></span></footer>
+<script src="../main.js"></script>
+<script>
+(function(){
+  var buttons=document.querySelectorAll('.filters button');
+  var cards=document.querySelectorAll('#cards .card');
+  var count=document.getElementById('count');
+  function apply(f){
+    var n=0;
+    cards.forEach(function(c){
+      var show=(f==='all'||c.dataset.cat.split(' ').indexOf(f)>-1);
+      c.hidden=!show;
+      if(show)n++;
+    });
+    count.textContent='共 '+n+' 個工具';
+  }
+  buttons.forEach(function(b){
+    b.addEventListener('click',function(){
+      buttons.forEach(function(x){x.classList.remove('active')});
+      b.classList.add('active');
+      apply(b.dataset.filter);
+    });
+  });
+  apply('all');
+})();
+</script>
+</body>
+</html>
