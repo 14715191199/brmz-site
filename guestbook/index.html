@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>留言板 · 本然明照 — brmz.cn</title>
+<meta name="description" content="本然明照留言板：註冊登錄後留言，與大玄和同好交流玄學、國學與靈性探索。">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 40px;position:relative;z-index:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(8px);margin-bottom:18px}
+.panel h2{font-family:"STKaiti","KaiTi","Songti SC",serif;letter-spacing:.1em;font-size:24px;margin-bottom:6px}
+label{display:block;color:var(--muted);font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(11,16,38,.65);color:var(--text);font-size:16px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+textarea{min-height:110px;resize:vertical}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+button.btn{cursor:pointer;font-family:inherit}
+button.btn:disabled{opacity:.55;cursor:not-allowed}
+.status{margin-top:14px;color:var(--gold);min-height:1.6em}
+.status.err{color:#ff9d9d}
+.userbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.msg{border-bottom:1px solid var(--line);padding:16px 2px}
+.msg:last-child{border-bottom:none}
+.msg-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.msg-name{color:var(--gold);font-weight:700}
+.msg-time{color:var(--muted);font-size:13px}
+.msg-body{margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.empty{color:var(--muted);text-align:center;padding:22px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<header id="topbar">
+  <a class="brand" href="../"><span class="brand-seal">明</span><span>本然明照<small>brmz.cn</small></span></a>
+  <nav>
+    <a href="../#tools">工具</a><a href="../#articles">文章</a><a href="./">留言板</a><a href="../#about">關於</a><a href="../#contact">聯繫</a>
+  </nav>
+</header>
+<main class="wrap">
+<section>
+  <h2 class="sec">💬 留言板 <small>來都來了，留句話吧</small></h2>
+
+  <div class="panel" id="auth-panel">
+    <h2>註冊 / 登錄</h2>
+    <p class="muted">用郵箱註冊或登錄後即可留言，留言所有人可見。</p>
+    <label for="email">郵箱</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="password">密碼</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="至少 6 位">
+    <div class="actions">
+      <button class="btn gold" id="btn-login" type="button">登錄</button>
+      <button class="btn ghost" id="btn-register" type="button">註冊新賬號</button>
+    </div>
+    <p class="status" id="auth-status" role="status"></p>
+  </div>
+
+  <div class="panel hidden" id="write-panel">
+    <div class="userbar">
+      <p>已登錄：<span class="msg-name" id="user-email"></span></p>
+      <button class="btn ghost" id="btn-logout" type="button">退出登錄</button>
+    </div>
+    <label for="nickname">暱稱</label>
+    <input id="nickname" type="text" maxlength="30" placeholder="你想顯示的名字">
+    <label for="content">留言內容</label>
+    <textarea id="content" maxlength="1000" placeholder="寫點什麼……"></textarea>
+    <div class="actions">
+      <button class="btn gold" id="btn-send" type="button">發表留言</button>
+    </div>
+    <p class="status" id="write-status" role="status"></p>
+  </div>
+
+  <div class="panel">
+    <h2>大家的留言</h2>
+    <div id="list"><p class="empty">正在載入……</p></div>
+  </div>
+</section>
+</main>
+<footer>© 2027 本然明照 · 大玄 · brmz.cn<br>
+<span class="muted">由大玄開發 · 代碼地址：<a href="https://github.com/14715191199/brmz-site">github.com/14715191199/brmz-site</a></span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://vedieukujrxebchgrbiq.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZlZGlldWt1anJ4ZWJjaGdyYmlxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg3NzU3OTksImV4cCI6MjExNDM1MTc5OX0.4ndwYjaJLsOF2JP-i4C3pSYCOJhKM5DqDyyrctx9KWg';
+  var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var $ = function (id) { return document.getElementById(id); };
+  var authPanel = $('auth-panel'), writePanel = $('write-panel');
+  var authStatus = $('auth-status'), writeStatus = $('write-status');
+
+  function setStatus(el, text, isErr) {
+    el.textContent = text || '';
+    el.className = 'status' + (isErr ? ' err' : '');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fmtTime(t) {
+    if (!t) return '';
+    var d = new Date(t);
+    if (isNaN(d)) return '';
+    return d.toLocaleString('zh-TW', { hour12: false });
+  }
+  function busy(btn, on, text) {
+    btn.disabled = on;
+    if (text) btn.textContent = text;
+  }
+
+  async function loadMessages() {
+    var list = $('list');
+    var res = await client.from('messages')
+      .select('nickname,content,created_at')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (res.error) {
+      list.innerHTML = '<p class="empty">留言載入失敗，請稍後刷新試試。</p>';
+      return;
+    }
+    if (!res.data || !res.data.length) {
+      list.innerHTML = '<p class="empty">還沒有留言，來寫第一條吧。</p>';
+      return;
+    }
+    list.innerHTML = res.data.map(function (m) {
+      return '<div class="msg"><div class="msg-head"><span class="msg-name">' + esc(m.nickname || '訪客') +
+        '</span><span class="msg-time">' + esc(fmtTime(m.created_at)) + '</span></div>' +
+        '<div class="msg-body">' + esc(m.content) + '</div></div>';
+    }).join('');
+  }
+
+  function showUser(user) {
+    if (user) {
+      authPanel.classList.add('hidden');
+      writePanel.classList.remove('hidden');
+      $('user-email').textContent = user.email || '';
+      if (!$('nickname').value && user.email) $('nickname').value = user.email.split('@')[0];
+    } else {
+      authPanel.classList.remove('hidden');
+      writePanel.classList.add('hidden');
+    }
+  }
+
+  function credentials() {
+    var email = $('email').value.trim();
+    var password = $('password').value;
+    if (!email || !password) { setStatus(authStatus, '請填寫郵箱和密碼。', true); return null; }
+    if (password.length < 6) { setStatus(authStatus, '密碼至少 6 位。', true); return null; }
+    return { email: email, password: password };
+  }
+
+  $('btn-register').addEventListener('click', async function () {
+    var c = credentials(); if (!c) return;
+    busy(this, true, '註冊中……');
+    var res = await client.auth.signUp(c);
+    busy(this, false, '註冊新賬號');
+    if (res.error) { setStatus(authStatus, '註冊失敗：' + res.error.message, true); return; }
+    if (res.data && res.data.session) setStatus(authStatus, '註冊成功，已自動登錄。');
+    else setStatus(authStatus, '註冊成功，請查收郵箱確認後再登錄（若未收到，可直接嘗試登錄）。');
+  });
+
+  $('btn-login').addEventListener('click', async function () {
+    var c = credentials(); if (!c) return;
+    busy(this, true, '登錄中……');
+    var res = await client.auth.signInWithPassword(c);
+    busy(this, false, '登錄');
+    if (res.error) { setStatus(authStatus, '登錄失敗：' + res.error.message, true); return; }
+    setStatus(authStatus, '');
+  });
+
+  $('btn-logout').addEventListener('click', async function () {
+    await client.auth.signOut();
+    setStatus(writeStatus, '');
+  });
+
+  $('btn-send').addEventListener('click', async function () {
+    var nickname = $('nickname').value.trim();
+    var content = $('content').value.trim();
+    if (!nickname) { setStatus(writeStatus, '請填暱稱。', true); return; }
+    if (!content) { setStatus(writeStatus, '留言不能爲空。', true); return; }
+    busy(this, true, '發表中……');
+    var res = await client.from('messages').insert({ nickname: nickname, content: content });
+    busy(this, false, '發表留言');
+    if (res.error) { setStatus(writeStatus, '發表失敗：' + res.error.message, true); return; }
+    $('content').value = '';
+    setStatus(writeStatus, '留言發表成功。');
+    loadMessages();
+  });
+
+  client.auth.onAuthStateChange(function (_event, session) {
+    showUser(session ? session.user : null);
+  });
+  client.auth.getSession().then(function (res) {
+    showUser(res.data.session ? res.data.session.user : null);
+  });
+  loadMessages();
+})();
+</script>
+<script src="../main.js"></script>
+</body>
+</html>
