@@ -1,0 +1,137 @@
+{
+  "id": "/",
+  "name": "ZodiacSign – Zodiac Signs & Daily Horoscope",
+  "short_name": "ZodiacSign",
+  "description": "Find your zodiac sign, read your daily horoscope and check compatibility. Tropical and Vedic systems.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#0d0221",
+  "theme_color": "#0d0221",
+  "categories": [
+    "lifestyle",
+    "entertainment",
+    "education"
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "app.zodiacsign.twa",
+      "url": "https://play.google.com/store/apps/details?id=app.zodiacsign.twa"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/anupammo/zodiac@3bfd8a77852cd0944a6d8bd8e9891ea260638d87/public/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/anupammo/zodiac@3bfd8a77852cd0944a6d8bd8e9891ea260638d87/public/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/anupammo/zodiac@3bfd8a77852cd0944a6d8bd8e9891ea260638d87/public/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/anupammo/zodiac@3bfd8a77852cd0944a6d8bd8e9891ea260638d87/public/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/en-home.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Find your zodiac sign"
+    },
+    {
+      "src": "/screenshots/en-horoscope.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Your daily horoscope"
+    },
+    {
+      "src": "/screenshots/en-sign.webp",
+      "sizes": "824x1830",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Detailed sign profiles"
+    },
+    {
+      "src": "/screenshots/en-wide.webp",
+      "sizes": "1920x1080",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "ZodiacSign on desktop"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today",
+      "short_name": "Today",
+      "description": "Your family's daily stars and rituals",
+      "url": "/today?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "https://cdn.jsdelivr.net/gh/anupammo/zodiac@3bfd8a77852cd0944a6d8bd8e9891ea260638d87/public/icons/sc-today-96.png",
+          "sizes": "96x96",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Daily Horoscope",
+      "short_name": "Daily Horoscope",
+      "description": "Read today's horoscope",
+      "url": "/horoscope?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "https://cdn.jsdelivr.net/gh/anupammo/zodiac@3bfd8a77852cd0944a6d8bd8e9891ea260638d87/public/icons/sc-horoscope-96.png",
+          "sizes": "96x96",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Compatibility",
+      "short_name": "Compatibility",
+      "description": "Check zodiac compatibility",
+      "url": "/compatibility?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "https://cdn.jsdelivr.net/gh/anupammo/zodiac@3bfd8a77852cd0944a6d8bd8e9891ea260638d87/public/icons/sc-compat-96.png",
+          "sizes": "96x96",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    }
+  ]
+}

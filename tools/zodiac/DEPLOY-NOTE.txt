@@ -1,0 +1,11 @@
+Zodiac 星座查詢 — 本站部署說明
+原項目：https://github.com/anupammo/zodiac （作者 Anupam Mondal，部署提交 3bfd8a77852cd0944a6d8bd8e9891ea260638d87）
+注意：原倉庫根目錄未附 LICENSE 文件（GitHub 亦未標示 license），本站保留原作者署名與源碼連結；
+精品庫卡片原標 MIT 未能核實，已在部署報告中註明。
+本站部署：原項目為 Next.js 全棧應用（非純靜態），本站以 output:'export' + basePath /tools/zodiac 靜態導出：
+- 移除 app/api、middleware、賬戶/家庭/反饋/搬家等後端頁面與 PWA service worker；賬戶、推送、家庭同步等後端功能不可用
+- 統計 lib/analytics 改為 no-op（原向 /api/e 上報）
+- 圖片等二進制經 jsDelivr CDN 載入原倉庫 public/ 文件；字體經 jsDelivr npm 載入
+  （@fontsource/*、@fortawesome/fontawesome-free，各自原授權）
+- 根路徑跳轉至 en/（另有 hi/、bn/）
+版權歸原作者所有。
