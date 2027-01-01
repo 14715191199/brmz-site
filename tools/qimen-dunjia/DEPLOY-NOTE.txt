@@ -1,0 +1,13 @@
+qimen-dunjia 時家奇門 — 本站部署說明
+原項目：https://github.com/able24680000-prog/qimen-dunjia （MIT License，見 LICENSE；第三方聲明見 THIRD_PARTY_NOTICES.md）
+部署版本：qimen-website 子目錄，Vite 相對路徑（base ./）構建，HashRouter。
+本站裁剪（按 THIRD_PARTY_NOTICES 與 docs/source-register.md 未授權/待核資料）：
+- 未收錄 taobi-src/、archive/（不在 qimen-website 內）
+- 移除 public/knowledge-sources/（第三方典籍/書稿整理）、src/knowledge/ 課程與外部筆記，
+  知識/案例頁改為裁剪說明頁
+- 移除 qimen_engine/shenqi_cases.sqlite 與 original_cases.py 原著案例摘要，
+  以空結果樁模塊替代（排盤引擎其餘功能不受影響，案例檢索返回空）
+- 移除指向原站的 canonical/sitemap/robots；無統計腳本
+- Pyodide 0.27.7（MPL-2.0）經 jsDelivr CDN 載入；AI 追問為用戶自填 Key 本地直連，原樣保留
+- 修正相對路徑下 Worker 引擎文件與首頁重定向的路徑解析
+版權歸原作者所有。

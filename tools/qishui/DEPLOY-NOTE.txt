@@ -1,0 +1,5 @@
+qishui 奇門羅盤入門 — 本站部署說明
+原項目：https://github.com/limcheekin/qishui （MIT License © 2025 Lim Chee Kin，見 LICENSE）
+本站部署：靜態 index.html + flashcard/qimen.html 原樣部署（注入返回按鈕）。
+images/*.png 僅 README 引用、頁面未引用，未收錄二進制文件；無統計/跳轉腳本。
+版權歸原作者所有。
