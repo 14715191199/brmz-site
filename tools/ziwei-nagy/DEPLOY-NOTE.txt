@@ -1,0 +1,8 @@
+mrNagy11/ziwei-doushu 紫微斗數 — 本站部署說明（離線版）
+原項目：https://github.com/mrNagy11/ziwei-doushu （MIT License，見 LICENSE）
+上游版本：971ede4（jsDelivr 以此提交載入原邏輯/數據，二進制與大數據不入本站倉庫）
+提示：本站僅運行離線部分；AI功能需自行下載源碼對接。
+本站（brmz.cn）部署調整：
+- 原項目為供 AI 客戶端（DSH/Claude Code/WorkBuddy/Codex）調用的 Skill 與命令行腳本。本站新寫繁體演示頁，經 jsDelivr CDN 載入原 scripts/chart.cjs 與 iztro@2.7.1，以最小 parseArgs 墊片替代 node:util，在瀏覽器運行原 chart()（河洛/中州四化、宮干飛化、運限）。解盤對話屬 AI 功能，需自行下載源碼接入 AI 客戶端。已檢查所載腳本無統計、無自動跳轉。
+- index.html 為本站新寫的繁體演示頁，注入懸浮返回按鈕 brmz-back「← 精品庫」/github/；引擎文字保留原項目原文（簡體數據不改寫）
+- 計算全部在瀏覽器本機完成，不上傳個人資料；需能連通 jsDelivr CDN 載入原邏輯/數據

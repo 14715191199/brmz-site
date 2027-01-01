@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>suanming-mcp · 姓名打分與起名（離線版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:27px;margin:0 0 8px}.sub,.muted{opacity:.78}
+main{max-width:880px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.86em;opacity:.85}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+label{display:block;margin:10px 0 4px;font-size:.92em}input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:disabled{opacity:.45}.err{color:#ff9c9c}.big{font-size:30px;text-align:center;color:#d4af37}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #2a3468;padding:7px;text-align:center}th{color:#d4af37}
+h2{color:#d4af37;font-size:19px}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>玄機閣 suanming-mcp</h1><p class="sub">姓名打分 · 五格剖象 · 81 數理 · 三才配置 · 五行起名</p></header>
+<main>
+<div class="notice">本站僅運行離線部分；AI功能需自行下載源碼對接。（原項目為 MCP 服務端，供 Claude Code 等 AI 客戶端調用八字／六爻／抽籤／起名等工具；本站以瀏覽器直接運行其姓名打分與起名數據邏輯，完整 MCP 功能需自行下載源碼接入 AI 客戶端。）</div>
+<div class="card">
+<h2>姓名打分</h2>
+<label for="name">姓名（2–4 字）</label><input id="name" maxlength="4" value="管哲浩">
+<button id="go" type="button" disabled>數據載入中…</button>
+<p class="muted" id="status">經 jsDelivr CDN 載入原項目 src/data/characters.ts 與 src/tools/name.ts 的 81 數理表，計算全部在本機完成。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+<div class="card">
+<h2>五行起名（候選字庫）</h2>
+<div class="row">
+<div><label for="surname">姓氏</label><input id="surname" maxlength="2" value="管"></div>
+<div><label for="wx">喜用五行</label><select id="wx"><option>金</option><option>木</option><option>水</option><option>火</option><option>土</option></select></div>
+</div>
+<button id="go2" type="button" disabled>數據載入中…</button>
+<div id="out2"></div>
+</div>
+</main>
+<footer>原項目 <a href="https://github.com/Enoch666/suanming-mcp" target="_blank" rel="noopener">Enoch666/suanming-mcp</a>（玄機閣，MIT License，見 LICENSE），本站部署供學習交流。姓名學為傳統文化實踐，僅供參考。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let NAME_CHARS=null,STROKE_MAP=null,lucky81=null;
+const BASE='https://cdn.jsdelivr.net/gh/Enoch666/suanming-mcp@f08ec27/';
+function extractObject(src,startMarker){
+  const i=src.indexOf(startMarker);
+  if(i<0)throw new Error('數據格式未識別：'+startMarker);
+  let j=src.indexOf('{',i),depth=0,inStr=false;
+  for(let k=j;k<src.length;k++){
+    const c=src[k];
+    if(inStr){if(c==='"'&&src[k-1]!=='\\')inStr=false;continue;}
+    if(c==='"')inStr=true;
+    else if(c==='{')depth++;
+    else if(c==='}'&&--depth===0)return src.slice(j,k+1);
+  }
+  throw new Error('數據解析失敗');
+}
+const parseLoose=t=>JSON.parse(t.replace(/,(\s*[}\]])/g,'$1'));
+async function load(){
+  const [c,n]=await Promise.all([
+    fetch(BASE+'src/data/characters.ts').then(r=>{if(!r.ok)throw new Error('characters 載入失敗 HTTP '+r.status);return r.text();}),
+    fetch(BASE+'src/tools/name.ts').then(r=>{if(!r.ok)throw new Error('name 載入失敗 HTTP '+r.status);return r.text();})
+  ]);
+  NAME_CHARS=parseLoose(extractObject(c,'NAME_CHARS').replace(/\b(strokes|wuxing|meaning):/g,'"$1":'));
+  STROKE_MAP=parseLoose(extractObject(c,'STROKE_MAP'));
+  lucky81=parseLoose(extractObject(n,'lucky81').replace(/(\d+):/g,'"$1":'));
+}
+load().then(()=>{
+  $('go').disabled=false;$('go').textContent='姓名打分';
+  $('go2').disabled=false;$('go2').textContent='生成候選名';
+  $('status').textContent='數據已載入，計算全部在本機完成，不上傳姓名。';
+}).catch(e=>{$('status').textContent='';$('err').textContent=e.message||String(e);});
+function getStrokes(ch){
+  if(NAME_CHARS[ch])return NAME_CHARS[ch].strokes;
+  if(STROKE_MAP[ch])return STROKE_MAP[ch];
+  const code=ch.charCodeAt(0);
+  if(code>=0x4E00&&code<=0x9FFF)return Math.max(1,Math.min(30,Math.floor((code-0x4E00)/500)+4));
+  return 1;
+}
+const to81=n=>n<=0?1:((n-1)%81)+1;
+function sanCai(tian,ren,di){
+  const wx={1:'木',2:'木',3:'火',4:'火',5:'土',6:'土',7:'金',8:'金',9:'水',0:'水'};
+  const rel={'木':{'木':'比和','火':'相生','土':'相克','金':'被克','水':'被生'},'火':{'木':'被生','火':'比和','土':'相生','金':'相克','水':'被克'},'土':{'木':'被克','火':'被生','土':'比和','金':'相生','水':'相克'},'金':{'木':'相克','火':'被克','土':'被生','金':'比和','水':'相生'},'水':{'木':'相生','火':'相克','土':'被克','金':'被生','水':'比和'}};
+  const t=wx[tian%10],r=wx[ren%10],d=wx[di%10];
+  const tr=rel[t][r],rd=rel[r][d];
+  let verdict='平 · 三才配置中平，順其自然';
+  if(tr==='相生'&&rd==='相生')verdict='大吉 · 上下相生，運勢順遂';
+  else if(tr==='比和'&&rd==='相生')verdict='吉 · 天地和諧，平安安康';
+  else if(tr==='相生'&&rd==='比和')verdict='吉 · 基礎穩固，發展穩健';
+  else if(tr==='被生'&&rd==='相生')verdict='中吉 · 得長輩助，根基漸固';
+  else if(tr==='相克'||rd==='相克')verdict='注意 · 五行有克，需多加調和';
+  return t+r+d+'（'+tr+'／'+rd+'）— '+verdict;
+}
+function scoreName(name){
+  const chars=[...name.trim()];
+  if(chars.length<2||chars.length>4)throw new Error('姓名需要 2–4 個字');
+  const s=chars.map(getStrokes);
+  const [s1,s2,s3]=s;
+  const wuge={tian:s1+1,ren:s1+s2,di:s3?s2+s3:s2+1,wai:s3?s1+s3:s1+1,zong:s.reduce((a,b)=>a+b,0)};
+  const labels={tian:'天格',ren:'人格',di:'地格',wai:'外格',zong:'總格'};
+  const grids=Object.keys(wuge).map(k=>{
+    const n81=to81(wuge[k]);const entry=lucky81[n81]||['中平',50];
+    return{label:labels[k],num:wuge[k],n81,desc:entry[0],score:entry[1]};
+  });
+  const avg=Math.round(grids.reduce((a,g)=>a+g.score,0)/grids.length);
+  return{chars,strokes:s,grids,avg,sancai:sanCai(wuge.tian,wuge.ren,wuge.di)};
+}
+$('go').addEventListener('click',()=>{
+  $('err').textContent='';
+  try{
+    const r=scoreName($('name').value);
+    $('out').innerHTML='<div class="card"><div class="big">'+esc($('name').value.trim())+' · '+r.avg+' 分</div>'
+      +'<p style="text-align:center">筆畫：'+r.chars.map((c,i)=>esc(c)+'（'+r.strokes[i]+'畫）').join(' + ')+'<br>三才配置：'+esc(r.sancai)+'</p>'
+      +'<table><tr><th>格</th><th>數</th><th>81數</th><th>分</th><th>數理</th></tr>'
+      +r.grids.map(g=>'<tr><td>'+g.label+'</td><td>'+g.num+'</td><td>'+g.n81+'</td><td>'+g.score+'</td><td style="text-align:left">'+esc(g.desc)+'</td></tr>').join('')
+      +'</table></div>';
+  }catch(e){$('err').textContent=e.message||String(e);}
+});
+$('go2').addEventListener('click',()=>{
+  const surname=$('surname').value.trim(),wx=$('wx').value;
+  if(!surname){$('out2').innerHTML='<p class="err">請填姓氏</p>';return;}
+  const pool=Object.entries(NAME_CHARS).filter(([,v])=>v.wuxing===wx);
+  const picks=[];
+  for(let i=0;i<pool.length&&picks.length<24;i+=Math.max(1,Math.floor(pool.length/24)))picks.push(pool[i]);
+  $('out2').innerHTML='<p class="muted">以下為原項目字庫中屬'+esc(wx)+'的候選字，附寓意與單字名五格分（姓氏+該字）：</p>'
+    +'<table><tr><th>候選名</th><th>五行</th><th>筆畫</th><th>寓意</th><th>五格分</th></tr>'
+    +picks.map(([ch,v])=>{let sc='—';try{sc=scoreName(surname+ch).avg;}catch(e){}
+      return '<tr><td><b>'+esc(surname+ch)+'</b></td><td>'+esc(v.wuxing)+'</td><td>'+v.strokes+'</td><td style="text-align:left">'+esc(v.meaning)+'</td><td>'+sc+'</td></tr>';}).join('')
+    +'</table>';
+});
+</script></body></html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mrNagy11 紫微斗數 · 河洛／中州四化（離線版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:27px;margin:0 0 8px}.sub,.muted{opacity:.78}
+main{max-width:880px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.86em;opacity:.85}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+label{display:block;margin:10px 0 4px;font-size:.92em}input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:disabled{opacity:.45}.err{color:#ff9c9c}.big{font-size:21px;text-align:center;color:#d4af37}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #2a3468;padding:6px;text-align:center}th{color:#d4af37}
+h2{color:#d4af37;font-size:19px}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>mrNagy11 紫微斗數</h1><p class="sub">北派河洛 × 中州派 · 一張命盤，兩派四化對讀</p></header>
+<main>
+<div class="notice">本站僅運行離線部分；AI功能需自行下載源碼對接。（原項目為供 AI 客戶端調用的 Skill／命令行排盤腳本；本站以瀏覽器直接運行其開源排盤腳本，解盤對話需自行下載源碼接入 AI 客戶端。）</div>
+<div class="card">
+<div class="row">
+<div><label for="dt">出生時間（公曆，當地鐘錶時間）</label><input id="dt" type="datetime-local" value="2000-02-05T08:30"></div>
+<div><label for="gender">性別</label><select id="gender"><option value="女">女</option><option value="男">男</option></select></div>
+<div><label for="school">流派</label><select id="school"><option value="heluo">北派河洛</option><option value="zhongzhou">中州派</option></select></div>
+<div><label for="year">流年（农历年份，選填）</label><input id="year" type="number" min="1900" max="2100" placeholder="如 2027"></div>
+</div>
+<button id="go" type="button" disabled>排盤腳本載入中…</button>
+<p class="muted" id="status">經 jsDelivr CDN 載入原項目 scripts/chart.cjs 與 iztro 排盤庫，計算全部在本機完成。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+</main>
+<footer>原項目 <a href="https://github.com/mrNagy11/ziwei-doushu" target="_blank" rel="noopener">mrNagy11/ziwei-doushu</a>（作者 此間星使SZ，MIT License，見 LICENSE），本站部署供學習交流。</footer>
+<script src="https://cdn.jsdelivr.net/npm/iztro@2.7.1/dist/iztro.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let chartFn=null;
+// 原腳本以 node:util parseArgs 解析命令行參數；瀏覽器端以等價的最小解析器替代，排盤邏輯不變
+function parseArgsShim({args,options}){
+  const values={},tokens=[];
+  for(let i=0;i<args.length;i++){
+    const m=/^--([^=]+)(?:=(.*))?$/.exec(args[i]);
+    if(!m)throw new Error('參數格式錯誤：'+args[i]);
+    const name=m[1];
+    if(options[name]&&options[name].type==='boolean'){values[name]=true;}
+    else{values[name]=m[2]!==undefined?m[2]:args[++i];}
+    tokens.push({name});
+  }
+  return{values,tokens};
+}
+async function load(){
+  const r=await fetch('https://cdn.jsdelivr.net/gh/mrNagy11/ziwei-doushu@971ede4/scripts/chart.cjs');
+  if(!r.ok)throw new Error('排盤腳本載入失敗（HTTP '+r.status+'）');
+  const code=await r.text();
+  const module={exports:{}};
+  const req=name=>{
+    if(name==='iztro')return{astro:globalThis.iztro.astro};
+    if(name==='node:util')return{parseArgs:parseArgsShim};
+    throw new Error('不支援的模組：'+name);
+  };
+  new Function('module','exports','require','process',code)(module,module.exports,req,{argv:[]});
+  chartFn=module.exports;
+}
+load().then(()=>{$('go').disabled=false;$('go').textContent='排盤';$('status').textContent='排盤腳本已載入，計算全部在本機完成，不上傳出生資料。';})
+.catch(e=>{$('status').textContent='';$('err').textContent=e.message||String(e);});
+$('go').addEventListener('click',()=>{
+  $('err').textContent='';$('out').innerHTML='';
+  try{
+    const v=$('dt').value;if(!v)throw new Error('請填出生時間');
+    const args=['--date',v.slice(0,10),'--time',v.slice(11,16),'--gender',$('gender').value,'--school',$('school').value];
+    if($('year').value)args.push('--year',$('year').value);
+    const a=chartFn(args);
+    let h='<div class="card"><div class="big">'+esc(a.五行局)+' · 命宮在'+esc(a.命宮)+' · 身宮在'+esc(a.身宮)+(a.来因宫?' · 來因宮 '+esc(a.来因宫):'')+'</div>';
+    h+='<p style="text-align:center">出生公曆 '+esc(a.出生公历)+'　排盤農曆 '+esc(a.排盘农历)+' '+esc(a.时辰)+'　年干支 '+esc(a.年干支)+'<br><b>生年四化</b>　'+esc(a.生年四化.join('，'))+'</p>';
+    h+='<table><tr><th>宮位</th><th>干支</th><th>正曜</th><th>輔煞</th><th>對宮</th><th>大限虚岁</th></tr>'
+      +a.十二宫.map(p=>'<tr><td>'+esc(p.宫)+'</td><td>'+esc(p.干支)+'</td><td>'+esc(p.正曜.join('、')||'空宮')+'</td><td>'
+      +esc(p.辅煞.join('、')||'—')+'</td><td>'+esc(p.对宫)+'</td><td>'+esc(p.大限虚岁.join('–'))+'</td></tr>').join('')+'</table></div>';
+    const fly=a.十二宫.filter(p=>p.宫干飞化);
+    if(fly.length)h+='<div class="card"><h2>宮干飛化（河洛）</h2><table><tr><th>發出宮</th><th>化祿</th><th>化權</th><th>化科</th><th>化忌</th></tr>'
+      +fly.map(p=>'<tr><td>'+esc(p.宫)+'（'+esc(p.干支)+'）</td>'+p.宫干飞化.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table></div>';
+    if(a.运限)h+='<div class="card"><h2>運限（農曆 '+esc(a.运限.农历年)+' 年 · 虚岁 '+esc(a.运限.虚岁)+'）</h2>'
+      +'<p>大限：'+esc(typeof a.运限.大限==='string'?a.运限.大限:a.运限.大限.干支+'，命宫落本命'+a.运限.大限.命宫落本命+'，'+a.运限.大限.四化落本命.join('，'))+'</p>'
+      +'<p>流年：'+esc(a.运限.流年.干支+'，命宫落本命'+a.运限.流年.命宫落本命+'，'+a.运限.流年.四化落本命.join('，'))+'</p></div>';
+    $('out').innerHTML=h;
+  }catch(e){$('err').textContent=e.message||String(e);}
+});
+</script></body></html>

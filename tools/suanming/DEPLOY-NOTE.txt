@@ -1,0 +1,8 @@
+Enoch666/suanming-mcp 玄機閣 — 本站部署說明（離線版）
+原項目：https://github.com/Enoch666/suanming-mcp （MIT License，見 LICENSE）
+上游版本：f08ec27（jsDelivr 以此提交載入原邏輯/數據，二進制與大數據不入本站倉庫）
+提示：本站僅運行離線部分；AI功能需自行下載源碼對接。
+本站（brmz.cn）部署調整：
+- 原項目為 MCP 服務端（八字/六爻/抽籤/姓名打分/起名/程序員黃曆，供 AI 客戶端調用並生成 HTML 報告寫入 ~/.suanming）。本站新寫繁體演示頁，經 jsDelivr CDN 載入原 src/data/characters.ts（NAME_CHARS/STROKE_MAP）與 src/tools/name.ts 的 81 數理表，在瀏覽器運行五格剖象/三才/綜合評分與五行起名候選；其餘 MCP 工具與 AI 調用需自行下載源碼對接。已檢查所載數據無統計、無自動跳轉。
+- index.html 為本站新寫的繁體演示頁，注入懸浮返回按鈕 brmz-back「← 精品庫」/github/；引擎文字保留原項目原文（簡體數據不改寫）
+- 計算全部在瀏覽器本機完成，不上傳個人資料；需能連通 jsDelivr CDN 載入原邏輯/數據
