@@ -1,0 +1,10 @@
+一念六爻 — 本站部署說明
+原項目：https://github.com/1eakkkk/liuyao-tool （MIT License，見 LICENSE；版權所有 © 2026 1eakkkk）
+上游版本：main @ 4d0652a650b05801ebc8242f10d09c39bc8197e9
+本站（brmz.cn）部署調整：
+- 以 Vite 構建靜態產物（base 為相對路徑，可部署於 /tools/liuyao/ 子路徑；PWA service worker 作用域亦為相對路徑）
+- 二進制資產（Noto Sans/Serif SC 字體 woff2、casting-coins.webp、PNG 圖標）經 jsDelivr CDN 載入上游倉庫文件（固定 commit），不存入本倉庫；字體 OFL 授權文本保留於 fonts/
+- canonical／og:url 與分享鏈接域名由原站 liuyao.1eak.me 改為 brmz.cn/tools/liuyao/；manifest 的 id／start_url／scope 改為相對路徑
+- 已移除原站域名驗證文件；_headers 的 CSP 已放行 cdn.jsdelivr.net 的字體與圖片
+- 已檢查：無統計腳本、無自動跳轉。AI 解卦功能保留原項目設計：僅在用戶自行填入 DeepSeek／硅基流動／OpenRouter 等接口密鑰時才向該接口發送請求，站方不收集
+- 代碼與原項目一致（除上述部署適配），版權歸原作者所有

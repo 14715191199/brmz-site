@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八字基礎排盤 · FatePulse 引擎 — 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:28px;margin:0 0 8px}.sub{opacity:.75}
+main{max-width:860px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.85em;opacity:.75;line-height:1.8}
+.card{background:#141a33;border:1px solid #2a3358;border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-size:.9em;margin:10px 0 4px;opacity:.9}
+input,select{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #444;background:#0d1226;color:#eee;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+button{margin-top:16px;padding:11px 26px;border-radius:8px;background:#c9a227;color:#111;border:none;font-weight:bold;cursor:pointer;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:.95em}th,td{border-bottom:1px solid #2a3358;padding:8px 6px;text-align:center}
+th{color:#d4af37}.gz{font-size:1.5em;font-weight:700;letter-spacing:.1em}
+.tag{display:inline-block;border:1px solid #c9a227;color:#e8c766;border-radius:999px;padding:2px 12px;margin:3px;font-size:.9em}
+.err{color:#ff9a9a}.muted{opacity:.75;font-size:.9em;line-height:1.7}
+</style>
+</head>
+<body>
+<header><h1>八字基礎排盤</h1><p class="sub">四柱 · 藏干 · 十神 · 納音 · 空亡 · 十二長生 · 地支關係 · 真太陽時</p></header>
+<main>
+<div class="card">
+  <div class="grid">
+    <div><label>曆法</label><select id="cal"><option value="solar">公曆</option><option value="lunar">農曆</option></select></div>
+    <div><label>出生日期</label><input id="date" type="date" value="1998-12-13"></div>
+    <div><label>出生時間</label><input id="time" type="time" value="12:00"></div>
+    <div><label>農曆閏月</label><select id="leap"><option value="">否</option><option value="1">是（閏月）</option></select></div>
+    <div><label>經度（東經為正，可空；填了啟用真太陽時）</label><input id="lon" type="number" step="0.01" placeholder="如 116.39"></div>
+    <div><label>時區</label><select id="tz">
+      <option>Asia/Shanghai</option><option>Asia/Taipei</option><option>Asia/Hong_Kong</option>
+      <option>Asia/Singapore</option><option>Asia/Tokyo</option><option>UTC</option>
+    </select></div>
+    <div><label>日界</label><select id="boundary">
+      <option value="ZI_HOUR_23">子時換日（23:00）</option><option value="MIDNIGHT_00">午夜換日（00:00）</option>
+    </select></div>
+  </div>
+  <button id="go">排盤</button>
+  <p class="muted">引擎在你的瀏覽器本地計算，出生資料不離開本機。範圍 1900–2100 年。</p>
+</div>
+<div id="out"></div>
+</main>
+<footer>基礎排盤引擎：<a href="https://github.com/FatePulse/fatepulse-bazi-engine" target="_blank" rel="noopener">FatePulse/fatepulse-bazi-engine</a>
+（@fatepulse/bazi-engine 0.1.0，MIT License，見 LICENSE），經 jsDelivr CDN 載入。本站部署供學習交流，傳統文化與娛樂參考。</footer>
+<script type="module">
+import { calculateBasicBazi } from 'https://cdn.jsdelivr.net/npm/@fatepulse/bazi-engine@0.1.0/+esm';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render() {
+  const out = $('out');
+  try {
+    const [y, m, d] = $('date').value.split('-').map(Number);
+    const [hh, mm] = ($('time').value || '12:00').split(':').map(Number);
+    if (!y) throw new Error('請先填出生日期');
+    const input = {
+      year: y, month: m, day: d, hour: hh, minute: mm || 0,
+      calendarType: $('cal').value,
+      isLeapMonth: $('leap').value === '1',
+      timezoneId: $('tz').value,
+      dayBoundaryMode: $('boundary').value,
+    };
+    const lon = parseFloat($('lon').value);
+    if (Number.isFinite(lon)) input.longitude = lon;
+    const c = calculateBasicBazi(input);
+    const cols = [['年柱', c.pillars.year], ['月柱', c.pillars.month], ['日柱', c.pillars.day], ['時柱', c.pillars.hour]];
+    const row = (label, fn) => `<tr><th>${label}</th>${cols.map(([, p]) => `<td>${p ? esc(fn(p)) : '—'}</td>`).join('')}</tr>`;
+    out.innerHTML = `<div class="card">
+      <p>日主：<b>${esc(c.dayMaster.stem)}</b>（${esc(c.dayMaster.yinYang)}${esc(c.dayMaster.element)}）· 生肖 ${esc(c.calendar.zodiac)}
+      · 公曆 ${esc(c.calendar.solarDate)} · 農曆 ${c.calendar.lunar.year}年${c.calendar.lunar.isLeapMonth ? '閏' : ''}${c.calendar.lunar.month}月${c.calendar.lunar.day}日</p>
+      ${c.solarTimeInfo ? `<p class="muted">真太陽時：${esc(c.solarTimeInfo.trueSolarDateTime)}</p>` : ''}
+      <table><tr><th></th>${cols.map(([n]) => `<th>${n}</th>`).join('')}</tr>
+      <tr><th>干支</th>${cols.map(([, p]) => `<td class="gz">${p ? esc(p.ganZhi) : '—'}</td>`).join('')}</tr>
+      ${row('天干十神', p => p.stemTenGod)}
+      ${row('五行', p => p.stemElement + ' / ' + p.branchElement)}
+      ${row('藏干', p => p.hiddenStems.map(h => `${h.stem}(${h.tenGod})`).join(' '))}
+      ${row('納音', p => p.naYin)}
+      ${row('旬空', p => p.xun + ' · 空' + p.voidBranches.join(''))}
+      ${row('十二長生', p => p.growthStage)}
+      </table>
+      <p style="margin-top:14px">地支關係：${c.interactions.length
+        ? c.interactions.map(i => `<span class="tag">${esc(i.label)} ${esc((i.branches || []).join(''))}</span>`).join('')
+        : '<span class="muted">無明顯合沖刑害</span>'}</p>
+    </div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="card err">${esc(e.message || e)}</div>`;
+  }
+}
+$('go').addEventListener('click', render);
+render();
+</script>
+</body>
+</html>

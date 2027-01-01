@@ -1,0 +1,17 @@
+Renhuai123/ziwei-doushu 紫微斗數排盤 — 本站部署說明
+原項目：https://github.com/Renhuai123/ziwei-doushu
+授權：代碼 MIT License（© 2026 紫微研究，見 LICENSE）；開源數據集 CC BY 4.0（見 DATASET-LICENSE，
+來源 Ouranic https://ouranic.cn / https://ouranic.ai · 作者 王多魚AI）；倪海廈《天紀》引文目錄
+docs/tianji-ziwei 為 CC BY-NC-SA 4.0，本站未使用。
+版本：commit 4d4216914e00e016a8a5227eccee04f904d53e80（Next.js 16.4.6 + React 19）
+本站（brmz.cn）部署調整：
+- 整站含古籍庫、知識庫、合盤、研究/數據集目錄（倉庫 5591 文件，數據集另以 GB–TB 級
+  Release 分發），過重且超出單工具文件上限；本站只取排盤前端：以原 app/chart 排盤頁
+  （BirthForm + ChartBoard + lib/ziwei 引擎）為首頁做 Next 靜態導出（output:'export'，
+  相對 assetPrefix，適配 /tools/ziwei/ 子路徑），不打包任何數據集、不含古籍/知識/合盤頁。
+- 移除原 InsightPanel（依賴未開源的 /api/interpret 接口）與 layout 中的站長驗證碼、
+  SITE_URL/canonical；排盤在瀏覽器本地完成，無後端、無統計、無廣告、無跳轉。
+- 頁腳保留原倉庫連結、MIT 署名與數據集 CC BY 4.0 來源註明（本站未使用該數據集）。
+- 上游 package.json 與 package-lock.json 不同步，構建時以 npm install --ignore-scripts
+  在暫存區重解依賴，未改動本站文件。
+文件：20 個（index.html、index.txt、__next*.txt、_next/ 靜態塊、LICENSE、DATASET-LICENSE、DEPLOY-NOTE.txt）

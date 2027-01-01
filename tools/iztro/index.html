@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>iztro 紫微斗數排盤 · 本然明照 — brmz.cn</title>
+<meta name="description" content="以開源庫 iztro 排紫微斗數十二宮命盤，繁體輸出">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+header,main,footer{position:relative;max-width:1060px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit;color-scheme:dark}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.palaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.palace{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(11,16,38,.55)}
+.palace h3{margin:0 0 6px;color:var(--gold);font-family:"STKaiti","KaiTi",serif;letter-spacing:.08em}
+.palace .gz{color:var(--muted);font-size:13px}
+.star{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border-radius:999px;background:rgba(232,200,122,.14);font-size:14px}
+.star.minor{background:rgba(255,255,255,.06);color:var(--muted);font-size:13px}
+.star.adj{background:transparent;border:1px solid var(--line);color:var(--muted);font-size:12px}
+.big{font-size:22px;color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>紫微斗數排盤</h1>
+<p class="sub">iztro 開源排盤庫 · 十二宮命盤（繁體輸出）</p>
+</header>
+<main>
+<section class="card">
+<div class="grid">
+<div><label>出生日期（陽曆）</label><input type="date" id="date" value="2000-08-16"></div>
+<div><label>出生時間</label><input type="time" id="time" value="02:30"></div>
+<div><label>性別</label><select id="gender"><option value="女">女</option><option value="男">男</option></select></div>
+</div>
+<button id="go">排盤</button>
+<p id="status" class="muted">排盤在你的瀏覽器本地完成，出生資料不會上傳。</p>
+<div id="summary"></div>
+<div id="out" class="palaces"></div>
+</section>
+<section class="card"><h2>說明</h2>
+<p class="muted">本頁以 jsDelivr CDN 載入 iztro 官方發布的 UMD 庫（iztro@2.7.1/dist/iztro.min.js），呼叫 <code>iztro.astro.bySolar(日期, 時辰序號, 性別, true, 'zh-TW')</code> 排盤；時辰序號由出生時間換算（23 時為晚子時）。本站未加入任何統計或跳轉腳本。</p></section>
+</main>
+<footer>
+<p>排盤庫：<a href="https://github.com/SylarLong/iztro" target="_blank" rel="noopener">SylarLong/iztro</a>（MIT License，見同目錄 LICENSE），保留原作者署名。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/iztro@2.7.1/dist/iztro.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function starHtml(stars,cls){
+  if(!Array.isArray(stars)||!stars.length)return '';
+  return stars.map(s=>{
+    let t=esc(s.name||'');
+    if(s.brightness)t+='·'+esc(s.brightness);
+    if(s.mutagen)t+='·化'+esc(s.mutagen);
+    return '<span class="star '+cls+'">'+t+'</span>';
+  }).join('');
+}
+$('go').addEventListener('click',()=>{
+  const st=$('status'),out=$('out'),sum=$('summary');
+  out.innerHTML='';sum.innerHTML='';
+  try{
+    if(typeof iztro==='undefined')throw new Error('iztro 庫尚未載入，請檢查網路後重新整理');
+    const date=$('date').value; if(!date)throw new Error('請先選出生日期');
+    const hour=parseInt(($('time').value||'00:00').slice(0,2),10);
+    const timeIndex=hour===23?12:Math.floor((hour+1)/2);
+    const a=iztro.astro.bySolar(date,timeIndex,$('gender').value,true,'zh-TW');
+    const tags=[
+      ['陽曆',a.solarDate],['農曆',a.lunarDate],['干支',a.chineseDate],
+      ['時辰',a.time],['生肖',a.zodiac],['星座',a.sign],
+      ['命主',a.soul],['身主',a.body],['五行局',a.fiveElementsClass],
+      ['命宮地支',a.earthlyBranchOfSoulPalace],['身宮地支',a.earthlyBranchOfBodyPalace]
+    ].filter(x=>x[1]);
+    sum.innerHTML='<p>'+tags.map(x=>'<span class="tag">'+esc(x[0])+'：'+esc(x[1])+'</span>').join(' ')+'</p>';
+    out.innerHTML=(a.palaces||[]).map(p=>{
+      const dec=p.decadal&&Array.isArray(p.decadal.range)?'大限 '+p.decadal.range[0]+'–'+p.decadal.range[1]+' 歲':'';
+      const marks=[p.isBodyPalace?'身宮':'',p.isOriginalPalace?'來因宮':''].filter(Boolean).join(' · ');
+      return '<article class="palace"><h3>'+esc(p.name)+'</h3>'
+        +'<div class="gz">'+esc((p.heavenlyStem||'')+(p.earthlyBranch||''))+(marks?' · '+esc(marks):'')+(dec?' · '+esc(dec):'')+'</div>'
+        +'<div>'+starHtml(p.majorStars,'')+'</div>'
+        +'<div>'+starHtml(p.minorStars,'minor')+'</div>'
+        +'<div>'+starHtml(p.adjectiveStars,'adj')+'</div>'
+        +'<div class="gz">'+esc([p.changsheng12,p.bosui12,p.jiangqian12,p.suiqian12].filter(Boolean).join(' · '))+'</div>'
+        +'</article>';
+    }).join('');
+    st.className='muted';st.textContent='排盤完成，共 '+(a.palaces?a.palaces.length:0)+' 宮。';
+  }catch(e){st.className='err';st.textContent='排盤失敗：'+e.message;}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+FatePulse/fatepulse-bazi-engine 八字基礎排盤 — 本站部署說明
+原項目：https://github.com/FatePulse/fatepulse-bazi-engine （MIT License，© 2026 FatePulse，見 LICENSE）
+版本：npm @fatepulse/bazi-engine@0.1.0（克隆核對 commit 96201884761684adde6b46499511de6f0038f149）
+本站（brmz.cn）部署調整：
+- 原項目為 TypeScript 引擎庫（無演示頁），本站自寫繁體演示頁 index.html，
+  經 jsDelivr CDN 載入 https://cdn.jsdelivr.net/npm/@fatepulse/bazi-engine@0.1.0/+esm
+  （其依賴 lunar-javascript、@fatepulse/true-solar-time 亦由 jsDelivr 解析），本站不打包引擎代碼。
+- 未使用引擎 attribution 中的 utm 推廣跳轉連結；頁腳僅保留原倉庫連結與 MIT 署名。
+- 無統計、無廣告、無跳轉；出生資料僅在瀏覽器本地計算。
+文件：index.html、LICENSE、DEPLOY-NOTE.txt（3 個）
