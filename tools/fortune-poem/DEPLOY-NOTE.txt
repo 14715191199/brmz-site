@@ -1,0 +1,8 @@
+Bless You / fortune-poem-ai — 本站部署說明
+原項目：https://github.com/osisdie/fortune-poem-ai
+原作者：osisdie；MIT License（見 LICENSE）
+部署版本 commit：ca83913ffbc2dba81fcad36e4da98d2fd70fc6aa
+本站（brmz.cn）部署調整：
+- 原項目構建被安全檢查攔截，改為大玄依 README 功能自寫的離線演示頁（100 籤抽籤、吉凶分佈 30/50/20、類別解籤提示）
+- RAG＋知識圖譜＋AI 解籤功能去掉，頁面已提示：AI 功能需自行下載源碼對接
+- 未使用原項目代碼與籤詩數據，無統計/跳轉腳本；左上角注入返回精品庫按鈕
