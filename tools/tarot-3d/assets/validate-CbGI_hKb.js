@@ -1,0 +1,1 @@
+import{a as r}from"./schema-BqG8_C5N.js";function u(a){const s=r.safeParse(a);return s.success?{ok:!0,spread:s.data}:{ok:!1,issues:s.error.issues.map(e=>({path:e.path.join(".")||"(root)",message:e.message}))}}export{u as v};

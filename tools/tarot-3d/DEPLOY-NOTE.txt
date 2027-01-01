@@ -1,0 +1,9 @@
+anois/tarot · 3D 塔羅 — 本站部署說明
+原項目：https://github.com/anois/tarot （MIT License，見 LICENSE；牌面圖授權見 DECK-LICENSE.txt）
+原作者：anois
+部署版本 commit：43eb6f8ee57db7e34575f23632adc69d4e3d016b
+本站（brmz.cn）部署調整：
+- Vite base 改為相對路徑 ./，路由 basename 固定為 /tools/tarot-3d，分享連結前綴同步調整
+- 牌面圖片（public/deck/*.jpg）與 Cinzel 字體經 jsDelivr CDN 載入原倉庫/原 npm 包文件
+- 未發現統計/跳轉腳本；左上角注入返回精品庫按鈕
+- 其餘代碼與原項目一致，版權歸原作者所有
