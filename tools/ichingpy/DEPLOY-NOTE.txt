@@ -1,0 +1,7 @@
+ichingpy 周易 — 本站部署說明
+原項目：https://github.com/JinyangWang27/ichingpy（作者 Jinyang Wang，MIT License，見 LICENSE）
+本站（brmz.cn）部署調整：
+- 本站僅運行離線部分；離線部分可直接點擊運行，完整功能需自行部署後端，見源碼說明。
+- 原項目為 Python 庫（周易、六爻、梅花、四柱，pydantic 型別模型）。本站自寫繁體離線起卦演示，四柱經 jsDelivr 載入 lunar-javascript@1.8.3（6tail，MIT）本地計算；完整排盤需自行在 Python 環境部署原庫，見源碼說明。
+- 本站僅部署自寫繁體離線演示頁（index.html），未複製原倉庫代碼，未加入統計、跳轉或第三方追蹤腳本；計算僅在訪客瀏覽器本地進行
+- 二進制/庫文件如需載入，經 jsDelivr CDN 載入公開發布包
