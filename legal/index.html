@@ -28,6 +28,9 @@
   .legal-card p{margin:0 0 12px}
   .legal-card ul{margin:0 0 14px 1.35em}
   .legal-card li{margin:6px 0}
+  .lang-nav{display:flex;gap:10px;justify-content:center;margin:18px 0 4px;flex-wrap:wrap}
+  .lang-nav a{padding:8px 22px;border:1px solid rgba(232,200,122,.45);border-radius:999px;color:#e8c87a;text-decoration:none;background:rgba(11,16,38,.72)}
+  .lang-nav a:hover{border-color:#e8c87a;background:rgba(232,200,122,.12)}
   .legal-foot{text-align:center;color:#a9a3cc;padding:30px 0 0}
   .legal-foot .back{margin-bottom:18px}
   @media(max-width:560px){.legal-card{padding:4px 18px 18px}.legal-head{padding-top:30px}}
@@ -41,7 +44,9 @@
     <p class="en">LEGAL NOTICE &amp; TERMS OF USE</p>
     <h1>法律聲明與使用條款</h1>
     <p>本然明照 · brmz.cn<br>生效日期：2027 年 1 月 1 日</p>
+    <nav class="lang-nav"><a href="#zh">中文</a><a href="#en">English</a></nav>
   </header>
+  <div id="zh"></div>
 
   <div class="notice">
     <p><strong>請先閱讀：</strong>本站面向全球訪客提供傳統文化、國學與開源代碼的展示及學習內容。訪問、閱覽、運行、下載、保存或傳播本站內容前，請確認你已理解並同意本聲明；如不同意，請停止訪問及使用。不同國家或地區對相關內容、網絡服務、數據及傳播行為可能有不同規定，訪問者須自行遵守所在地法律法規。</p>
@@ -140,6 +145,71 @@
       聯繫郵箱：<a href="mailto:wu108168@gmail.com">wu108168@gmail.com</a></p>
       <p>有關知識產權、隱私、內容更正、用戶內容處理或其他合規事項，請通過上述郵箱聯繫。為便於核查，請在郵件中寫明相關頁面網址、問題說明及必要的證明資料；請勿在郵件中發送密碼、支付憑證或其他不必要的敏感信息。</p>
     </section>
+  </article>
+
+  <header class="legal-head" id="en" lang="en">
+    <p class="en">LEGAL NOTICE &amp; TERMS OF USE</p>
+    <h1 style="letter-spacing:.02em">Legal Notice &amp; Terms of Use</h1>
+    <p>Benran Mingzhao · brmz.cn<br>Effective date: January 1, 2027</p>
+    <nav class="lang-nav"><a href="#zh">中文</a><a href="#en">English</a></nav>
+  </header>
+  <div class="notice" lang="en"><p><strong>Please read first:</strong> This site provides traditional culture, Chinese classics (guoxue), and open-source code for display and learning to visitors worldwide. Before accessing, viewing, running, downloading, saving, or distributing any content on this site, please make sure you understand and agree to this notice; if you do not agree, please stop accessing and using the site. Different countries and regions may have different rules regarding relevant content, network services, data, and distribution, and visitors must comply with the laws and regulations of their own location.</p></div>
+  <article class="legal-card" lang="en">
+    <section><h2>1. Nature of the Service</h2>
+      <p>"Benran Mingzhao" (brmz.cn, "this site") is a platform maintained by Daxuan for the display and study of traditional culture, Chinese classics, spiritual culture, and open-source code. It presents related articles, tools, and open-source projects to the public free of charge, as a non-profit cultural and technical exchange.</p>
+      <p>This site does not provide paid fortune-telling, luck-changing, disaster-averting, guaranteed-outcome, or other commercial services aimed at predicting personal destiny; it does not promise that any tool, article, or interpretation can change the outcome of anyone's life, nor does it induce payment through intimidation or anxiety-selling.</p>
+      <p>Content on this site concerning BaZi, Zi Wei Dou Shu, Liu Yao, Qi Men Dun Jia, tarot, astrology, feng shui, dreams, name studies, and similar topics belongs to traditional culture, folk culture, academic research, or entertainment reference. Results may vary with algorithms, data, versions, and user input, and should not be treated as findings of fact or guarantees about the future.</p>
+      <p>Content on this site does not constitute medical, psychological, investment, financial, tax, legal, educational, marital, family, or other professional advice. For matters involving health, property, personal safety, major transactions, or legal rights, please consult qualified professionals in your location and rely on official sources and professional opinions.</p></section>
+    <section><h2>2. Hosting, Global Nodes, and Availability</h2>
+      <p>This site is hosted, distributed, and accelerated with technical support from the Cloudflare global edge network. Site content may be stored, cached, or transmitted through Cloudflare nodes in various locations around the world; the actual serving node may change dynamically with network conditions, load, routing, caching, and provider scheduling. This site does not designate or guarantee that any visit will be served by a node in a particular country or region.</p>
+      <p>Due to internet infrastructure, provider maintenance, network interruptions, regional network policies, device or browser compatibility, and similar factors, this site does not guarantee continuous, complete, or timely access in any country, region, network, or time period, nor that all tools, images, audio, third-party resources, and external links will always be available.</p>
+      <p>This site may adjust, suspend, or terminate all or part of its content and features at any time for maintenance, security, compliance, technical upgrades, or other reasonable reasons, subject to mandatory provisions of applicable law.</p></section>
+    <section><h2>3. Responsibilities of Visitors Worldwide</h2>
+      <p>This site is intended for a global audience, but being accessible does not mean its content is suitable, lawful, or freely distributable in every country or region. This site makes no guarantee regarding legal compliance in any visitor's location and does not assume responsibility for making legal judgments on behalf of visitors.</p>
+      <p>Visitors in each country and region should understand and comply with the laws, regulations, administrative requirements, industry standards, and network-use rules applicable where they are, and decide for themselves whether to access, view, run, download, save, copy, repost, share, or otherwise use content on this site.</p>
+      <ul>
+        <li>If local law restricts or prohibits accessing, saving, or distributing certain content, visitors must stop the relevant activity;</li>
+        <li>Before downloading or saving code, articles, images, audio, or other materials, verify their licenses, copyright status, and local rules;</li>
+        <li>Do not use this site for unlawful activity, fraud, gambling, harassment, infringement, endangering network security, spreading false information, or other acts harming third-party rights;</li>
+        <li>Do not bypass security measures of this site or third-party services, interfere with normal operation, or scrape, bulk-copy, or abuse resources of this site or third parties without authorization;</li>
+        <li>Consequences, liabilities, and losses arising from a visitor's violation of local law, this notice, or third-party rights are borne by the visitor.</li>
+      </ul>
+      <p>Visitors using this site on behalf of an institution, company, school, or other organization should also confirm they have proper authorization and comply with that organization's internal rules and applicable law.</p></section>
+    <section><h2>4. Open-Source Projects and Licenses</h2>
+      <p>Some tools displayed and deployed on this site come from public open-source repositories such as GitHub. Each open-source project is governed by the license chosen by its original author, including but not limited to MIT, Apache-2.0, BSD, Unlicense, or other public licenses; rights, obligations, and restrictions may differ between projects.</p>
+      <p>Within reasonable scope, this site retains original author attribution, copyright notices, license texts, source links, or deployment notes. Before downloading, copying, modifying, distributing, commercially using, or building upon any open-source project, visitors must read and comply with that project's own license and the original author's requirements; display on this site does not imply any rights beyond the original license.</p>
+      <p>Some tools run only their offline or front-end parts on this site; features involving artificial intelligence, back-end services, third-party APIs, paid services, or a user's own keys may require users to download the source code, deploy a back end, or apply to the relevant provider themselves. When connecting to third-party services, users must comply with those providers' terms, privacy policies, and local law, and safeguard their own accounts, keys, and data.</p>
+      <p>Original articles, page design, and content created by Daxuan on this site are attributed to "Daxuan" unless otherwise indicated. Please retain attribution and the source address when reposting or using such content; where a page states specific license conditions, those conditions must also be followed.</p></section>
+    <section><h2>5. Intellectual Property and Notice-and-Takedown</h2>
+      <p>This site respects intellectual property, personality rights, privacy rights, and other lawful interests. Rights in open-source code, third-party articles, images, fonts, audio, trademarks, names, and other materials belong to their respective owners; display on this site does not transfer any rights, nor imply endorsement, cooperation, or affiliation with the relevant authors, platforms, or brands.</p>
+      <p>If you believe content on this site infringes your copyright, trademark, privacy, or other lawful rights, or contains material that should be addressed under applicable law, please contact <a href="mailto:wu108168@gmail.com">wu108168@gmail.com</a> and provide, as far as possible: the rights holder's identity and contact information, the specific URL of the allegedly infringing content, proof of rights, the grounds for the claim, and the measures requested.</p>
+      <p>After receiving a sufficiently complete notice, this site will review it within a reasonable time and, as appropriate, correct attribution, supplement license information, restrict access, remove content, or take other suitable measures. To prevent malicious or erroneous complaints, additional proof may be requested; interim restrictions may be applied during review.</p></section>
+    <section><h2>6. User Content and Interactive Features</h2>
+      <p>User content in the guestbook, feedback, and other interactive features is the responsibility of its publisher. Users must ensure that text, images, links, and other materials they publish are truthful and lawful and do not infringe any third party's intellectual property, privacy, reputation, or other rights.</p>
+      <p>Users must not publish or distribute unlawful, fraudulent, gambling-related, pornographic, violent, hateful, harassing, threatening, falsely advertised, malicious-code, personally sensitive, or other inappropriate content; must not impersonate others; and must not use the guestbook or feedback features for spam, advertising floods, or network attacks.</p>
+      <p>This site may, without further notice, review, hide, reformat, or delete user content, restrict or stop use of relevant accounts and features, and, where required by law or necessary to protect this site and third-party rights, cooperate with lawful requests from competent authorities or rights holders.</p>
+      <p>User content does not represent the views of this site or Daxuan. Users who voluntarily enter names, contact details, birth data, dream content, or other personal information in public areas should assess the risk of publication themselves and avoid submitting unnecessary sensitive information.</p></section>
+    <section><h2>7. Privacy and Data</h2>
+      <p>This site follows the principle of data minimization. Guestbook, registration, login, and feedback features collect only information reasonably necessary for the relevant function, such as nickname, email address, contact details, message or feedback content, and technical logs necessary for operation. Inputs or records in some tools may be stored only in the user's own browser; the specific arrangement follows each tool page's description and actual operation.</p>
+      <p>This site does not sell personal data or profit from selling personal information. Except for using third-party services such as Cloudflare, Supabase, Resend, and GitHub as necessary to provide the website, guestbook, email delivery, security, and technical maintenance, this site will not provide user-submitted personal information to unrelated third parties without reason.</p>
+      <p>Third-party services may process IP addresses, device, browser, account, email, or log information under their own policies. Before using related features, visitors should also review the relevant third-party privacy policies. Internet transmission and electronic storage cannot guarantee absolute security; do not submit passwords, payment information, identity documents, precise home addresses, health data, or other highly sensitive information via the guestbook or feedback.</p>
+      <p>To inquire about, correct, or delete guestbook or feedback information you submitted to this site, contact <a href="mailto:wu108168@gmail.com">wu108168@gmail.com</a>. This site will handle requests after identity verification and within technical feasibility; data that must be retained by law or has been lawfully processed by third-party systems may not be immediately or completely deletable.</p></section>
+    <section><h2>8. Third-Party Links and External Services</h2>
+      <p>This site may contain links to GitHub, original authors' websites, videos, social platforms, cloud services, or other third-party websites. The content, availability, charges, privacy policies, and legal compliance of third-party websites are the responsibility of their operators and are not controlled by this site.</p>
+      <p>Before clicking external links, downloading third-party software, registering third-party accounts, or using third-party AI and API services, visitors should verify sources, licenses, terms, and security risks themselves. To the extent permitted by law, this site is not liable for losses caused by third-party content or services.</p></section>
+    <section><h2>9. Disclaimer and Limitation of Liability</h2>
+      <p>Content on this site is provided on an "as is" and "as available" basis. This site maintains content and tools within reasonable scope but does not guarantee that content is completely accurate, complete, up to date, error-free, or fit for any particular purpose; nor that results of chart-casting, divination, dream interpretation, name studies, natal charts, or other tools have predictive effect.</p>
+      <p>To the maximum extent permitted by applicable law, this site and Daxuan are not liable for direct or indirect losses arising from accessing, using, or being unable to use this site, or from relying on its content, tool results, third-party links, or external services, including data loss, business interruption, property loss, lost opportunities, or other consequences.</p>
+      <p>This notice does not exclude or limit liability that cannot be excluded or limited by law, including mandatory liability for personal injury caused by intent or gross negligence; if a limitation is not permitted in a particular jurisdiction, it applies only to the extent permitted there, and the remaining provisions are unaffected.</p></section>
+    <section><h2>10. Use by Minors</h2>
+      <p>Minors should access and use this site under the guidance of parents, guardians, or teachers, who should help judge whether content is suitable for their age and local rules. Minors should not register accounts, publish personal information, submit contact details, or communicate with strangers without guardian consent.</p>
+      <p>If a guardian discovers that a minor has submitted personal information or published inappropriate content without consent, they may request handling via this site's contact email.</p></section>
+    <section><h2>11. Changes to These Terms and Severability</h2>
+      <p>This site may update this Legal Notice and Terms of Use in response to laws and regulations, service content, technical architecture, third-party services, or operational needs. Updated versions will be published on this page with a new effective date; for material changes, notice may be given on the homepage or another appropriate location.</p>
+      <p>Continued access or use after an update constitutes acceptance of the updated terms; if you do not agree, please stop using the site. If any provision is held invalid or unenforceable by a competent authority, it shall be interpreted or limited, to the extent permitted by law, in the manner closest to its original intent, and the remaining provisions continue in effect.</p></section>
+    <section><h2>12. Contact</h2>
+      <p>Site name: Benran Mingzhao (brmz.cn)<br>Maintainer attribution: Daxuan<br>Contact email: <a href="mailto:wu108168@gmail.com">wu108168@gmail.com</a></p>
+      <p>For intellectual property, privacy, content correction, user-content handling, or other compliance matters, please contact the email above. To assist review, include the relevant page URL, a description of the issue, and necessary supporting materials; do not send passwords, payment credentials, or other unnecessary sensitive information.</p></section>
   </article>
 
   <footer class="legal-foot">
