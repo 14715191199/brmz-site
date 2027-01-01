@@ -1,0 +1,5 @@
+mumuy/calendar 萬年曆 — 本站部署說明
+原項目：https://github.com/mumuy/calendar （MIT License，見 LICENSE）
+本站（brmz.cn）部署調整：
+- 未使用原站演示頁（其中含跳轉回原站的腳本），改用本站簡易頁面直接載入 src/ 原生模塊組件
+- 組件代碼與原項目一致，版權歸原作者所有

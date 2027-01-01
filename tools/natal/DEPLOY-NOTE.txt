@@ -1,0 +1,5 @@
+NATAL ATLAS 本命盤 — 本站部署說明
+原項目：https://github.com/foxgray1101-ship-it/natal-chart （MIT License，見 LICENSE）
+本站（brmz.cn）部署調整：
+- 星曆 wasm/數據文件與城市數據 cities.json 經 jsDelivr CDN 載入原倉庫文件
+- 其餘代碼與原項目一致，版權歸原作者所有

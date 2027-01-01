@@ -1,0 +1,6 @@
+Tarot MCP 塔羅 — 本站部署說明
+原項目：https://github.com/fzlzjerry/tarot-mcp （MIT License，見 LICENSE；牌圖授權見 ASSET_LICENSE.md）
+本站（brmz.cn）部署調整：
+- 以 Vite 構建 web 版靜態產物，base 改為相對路徑
+- 塔羅牌圖與背景圖經 jsDelivr CDN 載入原倉庫文件
+- 其餘代碼與原項目一致，版權歸原作者所有
