@@ -1,0 +1,7 @@
+Esoteric Tarot 3D — 本站部署說明
+原項目：https://github.com/gloriaowowo/esoteric-tarot-3d
+原作者：gloriaowowo；代碼與標註 MIT（見 LICENSE），牌面圖片不在 MIT 範圍內。
+部署版本 commit：ade20a0e19af586b4d3428b638fdcee85492b665
+本站（brmz.cn）部署調整：
+- 原項目構建被安全檢查攔截，改為大玄依 README 功能自寫的離線演示頁（78 牌、三牌/每日/二選一/關係牌陣、正逆位、複製給 AI 解讀、敏感問題提醒）
+- 未使用原項目代碼與牌圖，無統計/跳轉腳本；左上角注入返回精品庫按鈕
