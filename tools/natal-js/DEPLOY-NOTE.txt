@@ -1,0 +1,6 @@
+CircularNatalHoroscopeJS 西洋本命星盤 — 本站部署說明
+原項目：https://github.com/0xStarcat/CircularNatalHoroscopeJS （作者 0xStarcat，Unlicense，見 LICENSE；克隆版本 76e150f / npm 1.1.0）
+本站（brmz.cn）部署調整：
+- 原項目為星盤計算庫（發布包為 CommonJS），本站自寫繁體演示頁 index.html，經 jsDelivr +esm 載入 circular-natal-horoscope-js@1.1.0，星盤輪圖與繁體標籤為本站自行繪製
+- 未加入任何統計、跳轉或第三方追蹤腳本；出生資料僅在訪客瀏覽器本地計算
+- 庫代碼未複製進本站，保留 LICENSE 與原作者署名

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>Circular Natal Horoscope 星盤 · 本然明照 — brmz.cn</title>
+<meta name="description" content="以開源庫 CircularNatalHoroscopeJS 計算西洋本命星盤行星、宮位與相位">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(28px,6vw,44px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit;color-scheme:dark}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}th{color:var(--gold)}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+#wheel{display:block;margin:14px auto;max-width:min(92vw,520px);height:auto}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>西洋本命星盤</h1>
+<p class="sub">CircularNatalHoroscopeJS 開源星盤庫 · 行星 / 宮位 / 相位</p>
+</header>
+<main>
+<section class="card">
+<div class="grid">
+<div><label>出生日期</label><input type="date" id="date" value="2000-08-16"></div>
+<div><label>出生時間（出生地當地時間）</label><input type="time" id="time" value="12:00"></div>
+<div><label>出生地（預設城市）</label><select id="city">
+<option value="25.033,121.565">臺北</option>
+<option value="22.32,114.17">香港</option>
+<option value="39.9,116.4">北京</option>
+<option value="31.23,121.47">上海</option>
+<option value="1.35,103.82">新加坡</option>
+<option value="custom">自訂經緯度</option>
+</select></div>
+<div><label>宮位制</label><select id="house">
+<option value="placidus">Placidus 普拉西德</option>
+<option value="whole-sign">Whole Sign 整宮制</option>
+<option value="equal-house">Equal House 等宮制</option>
+<option value="koch">Koch</option>
+<option value="regiomontanus">Regiomontanus</option>
+<option value="campanus">Campanus</option>
+<option value="topocentric">Topocentric</option>
+</select></div>
+<div><label>緯度</label><input type="number" step="0.001" id="lat" value="25.033"></div>
+<div><label>經度</label><input type="number" step="0.001" id="lon" value="121.565"></div>
+</div>
+<button id="go">排星盤</button>
+<p id="status" class="muted">時區由經緯度自動推定；計算在你的瀏覽器本地完成，出生資料不會上傳。</p>
+<div id="summary"></div>
+<svg id="wheel" viewBox="0 0 520 520" role="img" aria-label="星盤示意圖"></svg>
+<div id="out"></div>
+</section>
+<section class="card"><h2>說明</h2>
+<p class="muted">原庫發布包為 CommonJS 格式，本頁以 jsDelivr 的 +esm 轉換載入 circular-natal-horoscope-js@1.1.0，呼叫 Origin / Horoscope 計算；星盤輪圖與繁體標籤為本站演示頁自行繪製。本站未加入任何統計或跳轉腳本。</p></section>
+</main>
+<footer>
+<p>星盤庫：<a href="https://github.com/0xStarcat/CircularNatalHoroscopeJS" target="_blank" rel="noopener">0xStarcat/CircularNatalHoroscopeJS</a>（Unlicense，見同目錄 LICENSE），保留原作者署名。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SIGNS=['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
+const GLYPH=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+const BODIES={sun:'太陽 ☉',moon:'月亮 ☽',mercury:'水星 ☿',venus:'金星 ♀',mars:'火星 ♂',jupiter:'木星 ♃',saturn:'土星 ♄',uranus:'天王星 ♅',neptune:'海王星 ♆',pluto:'冥王星 ♇',chiron:'凱龍星 ⚷',sirius:'天狼星',northnode:'北交點 ☊',southnode:'南交點 ☋',lilith:'莉莉絲 ⚸',ascendant:'上升點 ASC',midheaven:'天頂 MC'};
+const degOf=o=>o&&o.ChartPosition&&o.ChartPosition.Ecliptic?o.ChartPosition.Ecliptic.DecimalDegrees:null;
+const fmtDeg=d=>{if(d==null||isNaN(d))return '—';d=((d%360)+360)%360;const s=Math.floor(d/30),r=d-s*30;return SIGNS[s]+' '+r.toFixed(2)+'°';};
+$('city').addEventListener('change',e=>{
+  if(e.target.value==='custom')return;
+  const [la,lo]=e.target.value.split(',');$('lat').value=la;$('lon').value=lo;
+});
+let lib=null;
+async function loadLib(){
+  if(lib)return lib;
+  const mod=await import('https://cdn.jsdelivr.net/npm/circular-natal-horoscope-js@1.1.0/+esm');
+  lib=mod.default||mod;
+  return lib;
+}
+function drawWheel(h,bodies){
+  const asc=degOf(h.Ascendant)||0,cx=260,cy=260,R=240,r2=196,r3=150;
+  const pt=(deg,r)=>{const a=(180-(deg-asc))*Math.PI/180;return [cx+r*Math.cos(a),cy-r*Math.sin(a)];};
+  let s='<circle cx="260" cy="260" r="'+R+'" fill="rgba(11,16,38,.55)" stroke="rgba(232,200,122,.5)"/>'
+       +'<circle cx="260" cy="260" r="'+r2+'" fill="none" stroke="rgba(232,200,122,.35)"/>'
+       +'<circle cx="260" cy="260" r="'+r3+'" fill="none" stroke="rgba(232,200,122,.25)"/>';
+  for(let i=0;i<12;i++){
+    const [x1,y1]=pt(i*30,r2),[x2,y2]=pt(i*30,R),[tx,ty]=pt(i*30+15,(R+r2)/2);
+    s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="rgba(232,200,122,.35)"/>'
+      +'<text x="'+tx+'" y="'+ty+'" fill="#e8c87a" font-size="20" text-anchor="middle" dominant-baseline="middle">'+GLYPH[i]+'</text>';
+  }
+  (h.Houses||[]).forEach((house,i)=>{
+    const d=degOf(house);if(d==null)return;
+    const [x1,y1]=pt(d,r3),[x2,y2]=pt(d,r2),[tx,ty]=pt(d+4,r3-16);
+    s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="rgba(169,163,204,.45)"/>'
+      +'<text x="'+tx+'" y="'+ty+'" fill="#a9a3cc" font-size="12" text-anchor="middle">'+(i+1)+'</text>';
+  });
+  bodies.forEach(b=>{
+    const d=degOf(b);if(d==null)return;
+    const [x,y]=pt(d,(r2+r3)/2);
+    const label=(BODIES[b.key]||b.key||'').split(' ').pop();
+    s+='<text x="'+x+'" y="'+y+'" fill="#ece8fb" font-size="19" text-anchor="middle" dominant-baseline="middle">'+esc(label)+'</text>';
+  });
+  const [ax,ay]=pt(asc,R+2);
+  s+='<text x="'+ax+'" y="'+ay+'" fill="#e8c87a" font-size="13" text-anchor="middle">ASC</text>';
+  $('wheel').innerHTML=s;
+}
+$('go').addEventListener('click',async()=>{
+  const st=$('status'),out=$('out'),sum=$('summary');
+  st.className='muted';st.textContent='載入星盤庫並計算中…';
+  try{
+    const {Origin,Horoscope}=await loadLib();
+    const [y,m,d]=$('date').value.split('-').map(Number);
+    const [hh,mm]=($('time').value||'12:00').split(':').map(Number);
+    if(!y)throw new Error('請先選出生日期');
+    const origin=new Origin({year:y,month:m-1,date:d,hour:hh||0,minute:mm||0,
+      latitude:parseFloat($('lat').value),longitude:parseFloat($('lon').value)});
+    const h=new Horoscope({origin,houseSystem:$('house').value,zodiac:'tropical',
+      aspectPoints:['bodies','points','angles'],aspectWithPoints:['bodies','points','angles'],
+      aspectTypes:['major','minor'],customOrbs:{},language:'en'});
+    const bodies=[...(h.CelestialBodies?.all||[]),...(h.CelestialPoints?.all||[])];
+    sum.innerHTML='<p><span class="tag">上升 '+esc(fmtDeg(degOf(h.Ascendant)))+'</span>'
+      +'<span class="tag">天頂 '+esc(fmtDeg(degOf(h.Midheaven)))+'</span>'
+      +'<span class="tag">太陽星座 '+esc(fmtDeg(degOf(h.CelestialBodies?.sun)))+'</span>'
+      +'<span class="tag">時區 '+esc(origin.timezone?.name||'')+'</span></p>';
+    drawWheel(h,bodies);
+    const houseOf=b=>b.House?(b.House.id??b.House.number??''):'';
+    let html='<h2>行星與交點</h2><table><tr><th>星體</th><th>位置</th><th>宮位</th><th>逆行</th></tr>'
+      +bodies.map(b=>'<tr><td>'+esc(BODIES[b.key]||b.label||b.key)+'</td><td>'+esc(fmtDeg(degOf(b)))+'</td><td>'+esc(houseOf(b))+'</td><td>'+(b.isRetrograde?'℞ 逆行':'')+'</td></tr>').join('')
+      +'</table><h2>宮位頭</h2><table><tr><th>宮位</th><th>宮頭位置</th></tr>'
+      +(h.Houses||[]).map((house,i)=>'<tr><td>第 '+(i+1)+' 宮</td><td>'+esc(fmtDeg(degOf(house)))+'</td></tr>').join('')
+      +'</table>';
+    const aspects=h.Aspects?.all||[];
+    if(aspects.length){
+      html+='<h2>相位（'+aspects.length+'）</h2><p>'+aspects.slice(0,60).map(a=>{
+        const p1=BODIES[a.point1Key]||a.point1Key||'',p2=BODIES[a.point2Key]||a.point2Key||'';
+        const name=a.aspectKey||a.label||'';
+        return '<span class="tag">'+esc(p1)+' '+esc(name)+' '+esc(p2)+'</span>';
+      }).join(' ')+'</p>';
+    }
+    out.innerHTML=html;
+    st.textContent='排盤完成。';
+  }catch(e){st.className='err';st.textContent='排盤失敗：'+e.message;}
+});
+</script>
+</body>
+</html>

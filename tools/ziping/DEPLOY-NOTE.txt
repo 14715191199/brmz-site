@@ -1,0 +1,9 @@
+子平八字引擎 — 本站部署說明
+原項目：https://github.com/yuerfeng-fly/ziping-engine （MIT License，見 LICENSE 與 NOTICE；版權所有 © 2026 yuerfeng-fly）
+上游版本：main @ 2c56af336994988951b28e6b715e9f13f2f301a7，部署 packages/ziping-engine 核心包
+本站（brmz.cn）部署調整：
+- 核心包為 UMD 式純前端代碼，原樣部署 src/ 六個文件；MCP 服務包（Node 專用）未部署
+- 依賴 lunar-javascript@1.7.7（MIT，6tail）經 jsDelivr CDN 載入，不在本倉庫存放
+- index.html 為本站新寫的繁體演示頁（排盤／旺衰／格局／用神／大運），引擎判斷文字保留原項目簡體原文
+- 已檢查：無統計腳本、無自動跳轉、無外部請求（除上述 CDN 依賴）
+- 引擎代碼與原項目一致，版權歸原作者所有

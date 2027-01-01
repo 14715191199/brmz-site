@@ -1,0 +1,3 @@
+Solar terms and lunar calendar: lunar-javascript (MIT, by 6tail), used as a dependency.
+Time zone rules: compiled from the IANA Time Zone Database (public domain).
+Seasonal-adjustment quotations come from 《穷通宝鉴》 and the illness-and-remedy principle from 《神峰通考》, both in the public domain.

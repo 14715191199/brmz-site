@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>姓名學 · 五格剖象測名 — 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:28px;margin:0 0 8px}.sub{opacity:.75}
+main{max-width:860px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.85em;opacity:.75}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+label{display:block;margin:10px 0 4px;font-size:.92em;opacity:.9}
+input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:disabled{opacity:.45;cursor:wait}
+table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px solid #2a3468;padding:8px 4px}th{color:#d4af37}
+.big{font-size:34px;text-align:center;color:#d4af37}
+.err{color:#ff9c9c}.muted{opacity:.75;font-size:.92em}
+h2{color:#d4af37;font-size:20px;margin:4px 0 10px}h3{color:#d4af37;font-size:16px;margin:14px 0 6px}
+.checks{display:flex;gap:14px;flex-wrap:wrap}.checks label{display:flex;gap:5px;align-items:center;margin:4px 0}
+.checks input{width:auto}
+</style>
+</head>
+<body>
+<header><h1>姓名學</h1><p class="sub">五格剖象 · 三才配置 · 81 數理 · 生肖姓名學 · 八字喜用 · 音律（康熙筆畫）</p></header>
+<main>
+<div class="card">
+<div class="row">
+<div><label for="surname">姓（1–2 字）</label><input id="surname" maxlength="2" value="顧"></div>
+<div><label for="given">名（1–2 字）</label><input id="given" maxlength="2" value="學盈"></div>
+<div><label for="zodiac">生肖（選填）</label><select id="zodiac">
+<option value="">不計生肖維度</option>
+<option>鼠</option><option>牛</option><option>虎</option><option>兔</option><option selected>龍</option><option>蛇</option>
+<option>馬</option><option>羊</option><option>猴</option><option>雞</option><option>狗</option><option>豬</option>
+</select></div>
+</div>
+<label>八字喜用五行（選填，勾選後計入八字維度）</label>
+<div class="checks" id="xiyong"></div>
+<label>八字忌神五行（選填）</label>
+<div class="checks" id="jishen"></div>
+<button id="go" type="button" disabled>數據載入中…</button>
+<p class="muted" id="status">正在經 jsDelivr CDN 載入康熙筆畫與姓名學數據（約 1.2 MB），計算全部在本機完成，不上傳姓名。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+</main>
+<footer>原項目 <a href="https://github.com/shunshi-ai/naming-mcp" target="_blank" rel="noopener">shunshi-ai/naming-mcp</a>（MIT License，見 LICENSE），本站部署供學習交流。姓名學為傳統文化實踐，五格三才源於熊崎健翁 1928 年體系，僅供參考。</footer>
+<script src="naming-core.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const box of ['xiyong','jishen']){
+  $(box).innerHTML=['木','火','土','金','水'].map(e=>
+    '<label><input type="checkbox" value="'+e+'">'+e+'</label>').join('');
+}
+const NAMING='https://cdn.jsdelivr.net/gh/shunshi-ai/naming-mcp@4a559edf2f5191e91d3a4a10736c3e74a413eb9e/packages/naming-core/data/';
+const KANGXI='https://cdn.jsdelivr.net/npm/shunshi-kangxi-core@0.1.1/data/';
+const DATA_FILES=[
+  ['shuli-81.json.gz',NAMING],['sancai-125.json.gz',NAMING],['yunshi-75.json.gz',NAMING],['char-roots.json.gz',NAMING],
+  ['chars.json.gz',KANGXI],['defs.json.gz',KANGXI],['struct.json.gz',KANGXI]
+];
+async function loadData(){
+  if(typeof DecompressionStream==='undefined')throw new Error('此瀏覽器不支援 DecompressionStream，請改用較新的 Chrome／Edge／Safari／Firefox。');
+  const out={};
+  await Promise.all(DATA_FILES.map(async([name,base])=>{
+    const res=await fetch(base+name);
+    if(!res.ok)throw new Error('數據載入失敗：'+name+'（HTTP '+res.status+'）');
+    const stream=res.body.pipeThrough(new DecompressionStream('gzip'));
+    out[name]=JSON.parse(await new Response(stream).text());
+  }));
+  return out;
+}
+loadData().then(data=>{
+  globalThis.__NAMING_DATA__=data;
+  $('go').disabled=false;$('go').textContent='測名';
+  $('status').textContent='數據已載入。計算全部在本機完成，不上傳姓名。';
+}).catch(e=>{
+  $('status').textContent='';$('err').textContent=e.message||String(e);
+});
+function checked(id){return [...$(id).querySelectorAll('input:checked')].map(i=>i.value);}
+$('go').addEventListener('click',()=>{
+ $('err').textContent='';$('out').innerHTML='';
+ try{
+  const opts={};
+  const xi=checked('xiyong'),ji=checked('jishen');
+  if(xi.length)opts.xiYong=xi;
+  if(ji.length)opts.jiShen=ji;
+  if($('zodiac').value)opts.zodiac=$('zodiac').value;
+  const r=NamingCore.scoreName($('surname').value.trim(),$('given').value.trim(),opts);
+  const gridName={tian:'天格',ren:'人格',di:'地格',wai:'外格',zong:'總格'};
+  let h='<div class="card"><div class="big">'+esc(r.surname+r.given)+' · '+esc(r.scores.total)+' 分</div>';
+  h+='<p style="text-align:center">數理 '+esc(r.scores.shuli)+'　三才 '+esc(r.scores.sancai)+
+     (r.scores.bazi!=null?'　八字 '+esc(r.scores.bazi):'')+
+     (r.scores.zodiac!=null?'　生肖 '+esc(r.scores.zodiac):'')+'</p>';
+  h+='<table><tr><th>字</th><th>康熙筆畫</th><th>五行</th><th>部首</th><th>拼音</th><th>注音</th><th>結構</th></tr>'+
+     r.chars.map(c=>'<tr><td>'+esc(c.char)+'</td><td>'+esc(c.kx)+'</td><td>'+esc(c.wx||'—')+'</td><td>'+esc(c.rad)+
+     '</td><td>'+esc(c.py||'—')+'</td><td>'+esc(c.zhuyin||'—')+'</td><td>'+esc(c.struct||'—')+'</td></tr>').join('')+'</table>';
+  const defs=r.chars.filter(c=>c.definition);
+  if(defs.length)h+='<p class="muted">'+defs.map(c=>esc(c.char)+'：'+esc(c.definition)).join('<br>')+'</p>';
+  h+='</div>';
+  h+='<div class="card"><h2>五格剖象</h2><table><tr><th>格</th><th>數</th><th>五行</th><th>吉凶</th><th>詩訣</th><th>關鍵詞</th></tr>'+
+     Object.entries(r.grids).map(([k,g])=>'<tr><td>'+gridName[k]+'</td><td>'+esc(g.num)+'</td><td>'+esc(g.wuxing)+
+     '</td><td>'+esc(g.level)+'</td><td>'+esc(g.poem)+'</td><td>'+esc(g.keywords)+'</td></tr>').join('')+'</table>'+
+     Object.entries(r.grids).map(([k,g])=>'<h3>'+gridName[k]+' '+esc(g.num)+'（'+esc(g.role)+'）</h3><p>'+esc(g.text)+'</p>').join('')+'</div>';
+  h+='<div class="card"><h2>三才配置</h2><p>'+esc(r.sancai.combo)+' · '+esc(r.sancai.level)+'</p><p>'+esc(r.sancai.text)+'</p>'+
+     '<h2>三運</h2>'+r.yunshi.map(y=>'<h3>'+esc(y.name)+' '+esc(y.combo)+' · '+esc(y.level)+'</h3><p>'+esc(y.text)+'</p>').join('')+'</div>';
+  if(r.bazi_match)h+='<div class="card"><h2>八字喜用</h2><p>'+esc(r.bazi_match.verdict)+' · '+esc(r.bazi_match.score)+' 分</p><p>'+esc(r.bazi_match.verdict_text)+'</p></div>';
+  if(r.zodiac_match)h+='<div class="card"><h2>生肖姓名學（屬'+esc(r.zodiac_match.zodiac)+'）</h2>'+
+     r.zodiac_match.given.map(v=>'<h3>'+esc(v.char)+' · '+esc(v.verdict)+'</h3>'+
+       [...v.xi,...v.ji,...v.mixed,...v.own].map(x=>'<p>'+esc(x.root)+'（'+esc(x.cat)+'）：'+esc(x.why)+'</p>').join('')).join('')+'</div>';
+  h+='<div class="card"><h2>音律</h2><p>'+esc(r.phonetics.level)+'</p><p>'+esc(r.phonetics.note)+'</p></div>';
+  $('out').innerHTML=h;
+ }catch(e){$('err').textContent=e.message||String(e);}
+});
+</script>
+</body>
+</html>

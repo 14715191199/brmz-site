@@ -1,0 +1,12 @@
+姓名學測名 — 本站部署說明
+原項目：https://github.com/shunshi-ai/naming-mcp （MIT License，見 LICENSE；版權所有 © 2026 Shunshi.AI）
+上游版本：main @ 4a559edf2f5191e91d3a4a10736c3e74a413eb9e，部署 packages/naming-core 核心包；MCP 服務包（Node 專用）未部署
+本站（brmz.cn）部署調整：
+- 核心包原為 Node 庫（以 fs/zlib 讀取 .json.gz 數據），無法直接在瀏覽器運行；本站作最小適配：
+  以 esbuild 打包為 naming-core.js，數據改由演示頁經 jsDelivr CDN 載入 .json.gz 並以 DecompressionStream 解壓後注入，算法代碼未改
+- 數據文件（經 CDN，不在本倉庫存放）：naming-core 的 shuli-81／sancai-125／yunshi-75／char-roots，
+  以及依賴 shunshi-kangxi-core@0.1.1（MIT，授權見 LICENSE-kangxi-core.txt）的 chars／defs／struct（康熙筆畫等）；
+  康熙字典原文數據（kangxi-text，約 3 MB）測名用不到，未載入
+- index.html 為本站新寫的繁體演示頁（五格／三才／三運／生肖／八字喜用／音律），引擎文字保留原項目原文
+- 已檢查：無統計腳本、無自動跳轉；除上述 CDN 數據外無外部請求
+- 需支援 DecompressionStream 的現代瀏覽器；引擎代碼版權歸原作者所有

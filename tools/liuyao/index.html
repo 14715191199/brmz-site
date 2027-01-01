@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!-- 六爻：Vite 静态前端；源码位于 src/，部署配置见 wrangler.jsonc。 -->
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#F2F1EC">
+<meta name="liuyao-build" content="edfdb0e4a215e4a2116ce5f79d87b20b90b6ea85d2b146b89abbf094f6a8c16e">
+<script>(()=>{const r=document.documentElement;let c="system",a="sage";try{const t=localStorage.getItem("liuyao_theme"),k=localStorage.getItem("liuyao_accent");if(["light","dark","system"].includes(t))c=t;if(["sage","ink","indigo","sand","cinnabar"].includes(k))a=k;}catch{}r.dataset.themeChoice=c;r.dataset.theme=c==="system"?(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches?"dark":"light"):c;r.dataset.accent=a;document.querySelector('meta[name="theme-color"]').content=r.dataset.theme==="dark"?"#111211":"#F2F1EC";if("scrollRestoration"in history)history.scrollRestoration="manual";window.addEventListener("pageshow",()=>window.scrollTo(0,0));})();</script>
+<title>一念六爻</title>
+<meta name="description" content="三钱物理起卦 · 纳甲排盘 · 可核验依据的 AI 六爻工具">
+<link rel="canonical" href="https://brmz.cn/tools/liuyao/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="一念六爻">
+<meta property="og:description" content="三钱物理起卦 · 纳甲排盘 · 可核验依据的 AI 六爻工具">
+<meta property="og:url" content="https://brmz.cn/tools/liuyao/">
+<meta property="og:locale" content="zh_CN">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icons/mark.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="https://cdn.jsdelivr.net/gh/1eakkkk/liuyao-tool@4d0652a650b05801ebc8242f10d09c39bc8197e9/public/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一念六爻">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <script type="module" crossorigin src="./assets/index-DRAC2pwy.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C0UUwuga.css">
+</head>
+<body class="experience">
+<a class="skip-link" href="#mainContent">跳到主要内容</a>
+
+<!-- ==================================================================
+  ② 页面结构区地图（按出现顺序）：
+  toastWrap 提示容器 → onboardOverlay 新手教程弹层 → confirmOverlay 通用确认弹层
+  （这两个弹层都是 role="dialog"+aria-modal，焦点管理/Tab循环逻辑在 script 区
+  "弹层焦点管理工具" 一节，两个弹层共用）
+  → hero 头图 → nav.tabs 导航（role="tablist"，四个标签 + "?"帮助按钮）
+  → main：#basics 基础知识 / #caster 起卦排盘 / #guide 断卦入门 / #ai AI解卦 四个面板
+  （四个面板 role="tabpanel"，跟对应 tab 按钮用 aria-controls/aria-labelledby 关联）
+  面板切换靠 .panel.active 类 + roving tabindex，逻辑在 script 区 "tabs" 一节。
+================================================================== -->
+
+<div id="toastWrap" role="status" aria-live="polite"><div class="toast toast-pill"></div></div>
+
+<div class="onboard-overlay" id="onboardOverlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+  <div class="onboard-card">
+    <div class="onboard-scroll" id="onboardScroll" tabindex="0">
+      <h3 id="onboardTitle">怎么用这个工具</h3>
+      <div class="onboard-step"><div class="num">1</div><div class="txt">想好一件事，点击<b>摇卦</b>，也可直接录入六爻。<b>新手模式</b>先看卦象导读，切到<b>专业模式</b>可核对四柱和每一爻。</div></div>
+      <div class="onboard-step"><div class="num">2</div><div class="txt">想问 AI，点常用的应用，粘贴后发送，回复可以贴回核对。站内解读可用自己的 DeepSeek 或 OpenAI 兼容接口密钥。</div></div>
+      <div class="onboard-step"><div class="num">3</div><div class="txt">点<b>存入卦簿</b>就能保存问题和原卦。卦簿只存在当前浏览器，换手机前请先备份。</div></div>
+  <details class="casting-help" id="onboardVerification"><summary>排盘与核验口径说明</summary>
+    <p class="desc"><b>程序算什么</b>　排盘沿用火珠林传统的八宫纳甲，以《增删卜易》为规则对照。浏览器计算本卦格局、四柱干支、进退神、回头生克、月破日冲与飞伏关系等。首次联网缓存后可离线看盘和释义。</p>
+    <p class="desc"><b>核对什么</b>　仓库有 1,200 多项自动化测试，覆盖排盘、规则、解读校验和页面功能。解读过程在后台静默核对盘面引用与硬事实，支持点击爻位联动对照。</p>
+    <p class="desc"><b>怎么读断语</b>　古籍短句与白话解释供对照。吉凶、应期和具体断语由人或模型结合所问综合推演。模型须说明依据和不确定之处，有流派分歧时保留不同取法的边界。</p>
+  </details>
+  <details class="casting-help"><summary>起卦规矩 · 使用说明</summary>
+    <p class="desc">世应、六亲已按八宫卦生成规则自动推出；空亡按日柱所在的"旬"标出。排盘结果下方还会同时列出年柱、月柱、时柱（按起卦这一刻的系统时间自动算出，不用手动填），方便对照查看。</p>
+    <p class="desc">按传统规矩，一事不问二卦：同一件事只摇一次。上一卦还在时再点"摇卦"/"生成排盘"，会弹窗确认是否要另起新卦——物理模式在完成六爻后替换上一卦，取消则保留原卦；线下模式会清空旧问题后重新生成。短时间内也不建议连续摇太多卦，10 分钟内最多摇 3 次。</p>
+    <p class="desc">另外几条老规矩也顺带提一句：别在大喜大怒、心浮气躁的时候乱测，也别单纯当好玩测着玩，念不专卦不应，测出来的参考价值不大；卦是用来"决疑"的，一件事已经拍板定了、没有回旋余地，再占意义也不大。</p>
+    </details>
+
+  <details class="casting-help"><summary>问卦须知</summary>
+    <p class="desc">传统上占卦师也有条不成文的规矩：不轻断生死寿数——"我还能活多久""什么时候死"这类问题，一是这种判断本身风险极高、容易断错，二是怕给提问的人带来不必要的心理暗示，所以这里也不会生成这类回答。如果这背后是身体健康或者情绪上的真实担忧，更建议找医生或者信得过的人聊聊，比找一个网页工具靠谱。</p>
+    </details>
+      <div class="onboard-fade" id="onboardFade" aria-hidden="true"></div>
+    </div>
+    <div class="onboard-actions">
+      <button class="ai-btn ghost" id="onboardCloseBtn">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirmOverlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+  <div class="confirm-card">
+    <h3 id="confirmTitle">确认</h3>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-actions">
+      <button class="ai-btn ghost" id="confirmCancelBtn">取消</button>
+      <button class="ai-btn" id="confirmOkBtn">确定</button>
+    </div>
+  </div>
+</div>
+
+<header class="app-header topbar"><div class="topbar-inner">
+  <a class="site-brand brand" href="#caster" aria-label="一念六爻首页"><span class="brand-mark" aria-hidden="true">爻</span><span class="brand-title">一念六爻</span></a>
+  <nav class="tabs seg-track" role="tablist" aria-label="页面导航">
+    <button class="tab-btn active" data-tab="caster" role="tab" id="tabbtn-caster" aria-selected="true" aria-controls="caster" tabindex="0"><svg class="action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h6m4 0h6M4 18h16"/></svg>起卦排盘</button>
+    <button class="tab-btn" data-tab="ai" role="tab" id="tabbtn-ai" aria-selected="false" aria-controls="ai" tabindex="-1"><svg class="action-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-2-5-2.4-9-2v14c3.8-.4 6.8.2 9 2 2.2-1.8 5.2-2.4 9-2V4c-4-.4-7 0-9 2Zm0 0v14"/></svg>AI 解卦</button>
+  </nav>
+  <div class="dock-wrap"><div class="header-tools header-dock">
+    <button class="dock-btn header-journal" id="openJournalBtn" aria-expanded="false" aria-controls="journalDialog" type="button" aria-label="卦簿" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 0v16m3-11h5m-5 4h5"/></svg><span class="tool-label dock-text">卦簿</span><span class="journal-count" id="journalBadge" hidden></span></button>
+    <button class="dock-btn" id="openSettingsBtn" type="button" aria-label="解读设置" aria-haspopup="dialog" aria-controls="aiSettings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span class="dock-text">设置</span></button>
+    <details class="learning-menu" name="header-menu"><summary class="dock-btn" aria-label="学习与帮助"><svg class="learning-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v14M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/></svg><span class="tool-label dock-text">学习</span></summary>
+      <nav class="learning-nav" aria-label="学习资料"><button class="tab-btn" data-tab="basics" role="button" id="tabbtn-basics" aria-pressed="false" aria-controls="basics" tabindex="0">基础知识<span>阴阳、五行与八卦</span></button><button class="tab-btn" data-tab="guide" role="button" id="tabbtn-guide" aria-pressed="false" aria-controls="guide" tabindex="0">断卦入门<span>从排盘到理解依据</span></button><button type="button" class="learning-help" id="openHelpMenuBtn">如何使用<span>起卦、解读和数据保存</span></button></nav>
+    </details>
+    <button type="button" id="paletteBtn" class="dock-btn dock-icon-only" aria-label="主题色盘" aria-expanded="false" aria-controls="palettePopover"><span class="swatch-indicator"></span></button>
+    <button type="button" id="themeToggle" class="dock-btn dock-icon-only" aria-label="切换日夜"><span class="theme-glyph" aria-hidden="true">◐</span></button>
+    <button class="help-fab" id="helpFab" hidden title="使用帮助" aria-label="使用帮助"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></button>
+  </div>
+    <div class="palette-popover" id="palettePopover" inert>
+          <div class="palette-header">
+            <span>主题色</span>
+            <span id="currentThemeModeLabel">浅色</span>
+          </div>
+          <div class="palette-grid">
+            <button class="swatch-option selected" type="button" data-accent-choice="sage" aria-pressed="false">
+              <span class="swatch-left"><span class="swatch-dot" style="background:#465E53;"></span><span>松烟青绿</span></span>
+              <span class="swatch-check">✓</span>
+            </button>
+            <button class="swatch-option" type="button" data-accent-choice="ink" aria-pressed="false">
+              <span class="swatch-left"><span class="swatch-dot" style="background:#323430;"></span><span>曜墨素银</span></span>
+              <span class="swatch-check">✓</span>
+            </button>
+            <button class="swatch-option" type="button" data-accent-choice="indigo" aria-pressed="false">
+              <span class="swatch-left"><span class="swatch-dot" style="background:#425970;"></span><span>霁蓝靛青</span></span>
+              <span class="swatch-check">✓</span>
+            </button>
+            <button class="swatch-option" type="button" data-accent-choice="sand" aria-pressed="false">
+              <span class="swatch-left"><span class="swatch-dot" style="background:#7A634A;"></span><span>檀木暖棕</span></span>
+              <span class="swatch-check">✓</span>
+            </button>
+            <button class="swatch-option" type="button" data-accent-choice="cinnabar" aria-pressed="false">
+              <span class="swatch-left"><span class="swatch-dot" style="background:#8D4B43;"></span><span>绛红朱砂</span></span>
+              <span class="swatch-check">✓</span>
+            </button>
+      </div>
+      <button class="ghost-action system-theme" type="button" data-theme-choice-button="system" aria-pressed="false">跟随系统</button>
+    </div>
+  </div></div>
+</header>
+
+<main class="stage-container" id="mainContent">
+  <div class="pwa-update" id="pwaUpdate" hidden>
+    <p id="pwaUpdateMessage" role="status"></p>
+    <button class="ai-btn ghost" id="pwaRefreshBtn" type="button">立即刷新</button>
+  </div>
+<p id="workspaceResetNotice" class="reading-note" role="status" hidden></p>
+
+<!-- ===================== TAB 1 ===================== -->
+<div class="panel view-section" id="basics" role="tabpanel" aria-labelledby="tabbtn-basics" tabindex="0">
+
+  <section class="block block-collapse">
+    <h2>八卦：三爻定象</h2>
+    <div class="block-collapse-body">
+    <p class="desc">每个卦由三条爻组成，阳爻为"—"，阴爻为"- -"。八种组合对应八卦，是六爻排盘的最小单位。</p>
+    <div class="gua-grid" id="baguaGrid"></div>
+  </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>五行生克</h2>
+    <div class="block-collapse-body">
+    <p class="desc">木火土金水五者循环相生，隔位相克。点击任意一个字，看它生谁、被谁生、克谁、被谁克 —— 这是判断爻位旺衰、六亲关系的根基。</p>
+    <div class="wuxing-wrap">
+      <svg class="wuxing-svg" id="wuxingSvg" viewBox="0 0 280 280" role="group" aria-label="五行生克示意图">
+        <defs>
+          <marker id="wxShengArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--wx-sheng)"/>
+          </marker>
+          <marker id="wxKeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--accent-terra)"/>
+          </marker>
+        </defs>
+      </svg>
+      <div class="wx-legend">
+        <div class="row" id="wxInfo" aria-live="polite"><b>点击一个五行</b> 查看它的生克关系</div>
+        <div class="row wx-key wx-key-sheng">绿线 = 相生（滋养）</div>
+        <div class="row wx-key wx-key-ke">红线 = 相克（制约）</div>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>天干地支</h2>
+    <div class="block-collapse-body">
+    <p class="desc">纳甲就是把十天干、十二地支"装"到卦爻上。先认脸熟。</p>
+    <table class="ref" style="margin-bottom:14px;">
+      <tr><th>十天干</th><td colspan="10">甲　乙　丙　丁　戊　己　庚　辛　壬　癸</td></tr>
+    </table>
+    <!-- 原为13列矩阵（ref-scroll ref-wide），窄屏需横滑；拆成两张6列子表上下堆叠后
+         每张都能落在安全区内，不再需要横向滚动，也无需引入 ref-cards 的卡片视觉重量。 -->
+    <table class="ref" style="margin-bottom:2px;">
+      <thead><tr><th>地支</th><th>子</th><th>丑</th><th>寅</th><th>卯</th><th>辰</th><th>巳</th></tr></thead>
+      <tbody><tr><th>五行</th><td>水</td><td>土</td><td>木</td><td>木</td><td>土</td><td>火</td></tr></tbody>
+    </table>
+    <table class="ref">
+      <thead><tr><th>地支</th><th>午</th><th>未</th><th>申</th><th>酉</th><th>戌</th><th>亥</th></tr></thead>
+      <tbody><tr><th>五行</th><td>火</td><td>土</td><td>金</td><td>金</td><td>土</td><td>水</td></tr></tbody>
+    </table>
+  </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>六神</h2>
+    <div class="block-collapse-body">
+    <p class="desc">六神按起卦当天的天干起排，从初爻开始向上依次循环，用来辅助判断事情的性质（喜庆、口舌、疑虑、缠绕、阻力、暗昧等），不是吉凶本身。</p>
+    <table class="ref ref-cards">
+      <thead><tr><th>日干</th><th>初爻起</th><th>顺序（初→上）</th></tr></thead>
+      <tbody>
+        <tr><td data-th="日干">甲、乙日</td><td data-th="初爻起">青龙</td><td data-th="顺序（初→上）">青龙 朱雀 勾陈 螣蛇 白虎 玄武</td></tr>
+        <tr><td data-th="日干">丙、丁日</td><td data-th="初爻起">朱雀</td><td data-th="顺序（初→上）">朱雀 勾陈 螣蛇 白虎 玄武 青龙</td></tr>
+        <tr><td data-th="日干">戊日</td><td data-th="初爻起">勾陈</td><td data-th="顺序（初→上）">勾陈 螣蛇 白虎 玄武 青龙 朱雀</td></tr>
+        <tr><td data-th="日干">己日</td><td data-th="初爻起">螣蛇</td><td data-th="顺序（初→上）">螣蛇 白虎 玄武 青龙 朱雀 勾陈</td></tr>
+        <tr><td data-th="日干">庚、辛日</td><td data-th="初爻起">白虎</td><td data-th="顺序（初→上）">白虎 玄武 青龙 朱雀 勾陈 螣蛇</td></tr>
+        <tr><td data-th="日干">壬、癸日</td><td data-th="初爻起">玄武</td><td data-th="顺序（初→上）">玄武 青龙 朱雀 勾陈 螣蛇 白虎</td></tr>
+      </tbody>
+    </table>
+  </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>起卦方法</h2>
+    <div class="block-collapse-body">
+    <p class="desc">六爻纳甲法最常见的起卦方式是"摇钱法"，也就是本工具"起卦排盘"标签页做的事：三枚铜钱一次摇出一爻，六次摇完六爻。除此之外还有几种常见变体，原理相通，只是取数方式不同：</p>
+    <table class="ref ref-cards">
+      <thead><tr><th>方法</th><th>做法</th></tr></thead>
+      <tbody>
+        <tr><td data-th="方法">摇钱法（本工具用的）</td><td data-th="做法">三枚铜钱正反面记数，六次摇出六爻</td></tr>
+        <tr><td data-th="方法">报数起卦</td><td data-th="做法">随口说出两个数分别除以8取余得上下卦，再用总数除以6取余定动爻，多用于突发一念、不方便摇钱的场合</td></tr>
+        <tr><td data-th="方法">米卦、字卦等</td><td data-th="做法">用抓米粒数、写字笔画数等方式取数，原理和报数法一样，只是取数的载体不同</td></tr>
+      </tbody>
+    </table>
+    <p class="desc" style="margin-top:10px;">要注意一点：民间常说的"梅花易数"也是靠时间、数字起卦，但那是另一套独立的分析体系——不纳甲、不排六亲六神，而是用"体卦、用卦"的生克来断卦，跟本工具讲的六爻纳甲法是两条不同的路子，虽然都以《周易》为源头，学习时别混在一起。</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===================== TAB 2 ===================== -->
+<div class="panel view-section active" id="caster" role="tabpanel" aria-labelledby="tabbtn-caster" tabindex="0">
+  <section class="block casting-workspace" aria-label="起卦排盘">
+    <div class="caster-box">
+      <div class="caster-controls split-hero">
+        <header class="question-heading hero-visual-side">
+          <div class="coin-setting coin-orbit-box stagger-in" style="--d:0" aria-hidden="true"><img class="casting-coins" src="https://cdn.jsdelivr.net/gh/1eakkkk/liuyao-tool@4d0652a650b05801ebc8242f10d09c39bc8197e9/src/assets/casting-coins.webp" alt="" width="362" height="240" fetchpriority="high"></div>
+          <p class="hero-eyebrow stagger-in" style="--d:1">火珠林纳甲法</p>
+          <h2 class="casting-title hero-heading stagger-in" style="--d:2"><label for="castQuestionInput">这一卦，想问什么？</label></h2>
+          <p class="casting-description hero-desc balance-text stagger-in" style="--d:3">一次问一件事，写清时间和想做的选择。摇卦后可看卦象导读，也可以再问 AI。</p>
+        </header>
+        <div class="question-composer composer-card stagger-in" style="--d:4">
+          <div class="composer-inner-well">
+          <textarea class="composer-textarea" id="castQuestionInput" aria-label="所问之事" maxlength="500" rows="3" autocomplete="off" placeholder="写下你的问题，或选一个例子改一改…"></textarea>
+          <div class="question-examples" role="group" aria-label="填入提问示例">
+            <span>试一试</span>
+            <button type="button" data-example="未来一个月，我该怎样准备转岗面试？">工作</button>
+            <button type="button" data-example="这周我想主动和对方沟通，应该注意什么？">感情</button>
+            <button type="button" data-example="离考试还有两个月，我该怎样安排复习？">学习</button>
+          </div>
+          </div>
+          <div class="cast-options tile-grid">
+            <details class="mode-settings" name="cast-options">
+              <summary id="castModeTile" class="cast-tile control-tile"><span class="tile-icon-well"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.5h5v5h-5z"/></svg></span><span class="tile-text"><span class="tile-label">起卦方式</span><strong class="tile-value" id="castModeValue">逐爻亲投</strong></span><span class="tile-chevron" aria-hidden="true">▾</span></summary>
+              <div class="cast-option-body mode-chooser-tray">
+                <div class="cast-mode-toggle" id="castModeToggle" role="group" aria-label="选择起卦方式">
+                  <button type="button" class="mode-btn mode-option-card" data-mode="system" data-pace="quick" aria-pressed="false"><strong class="mode-option-title">一键摇卦</strong><small class="mode-option-sub">直出六爻</small></button>
+                  <button type="button" class="mode-btn mode-option-card" data-mode="system" data-pace="all" aria-pressed="false"><strong class="mode-option-title">逐爻慢摇</strong><small class="mode-option-sub">自动连投</small></button>
+                  <button type="button" class="mode-btn mode-option-card" data-mode="system" data-pace="step" aria-pressed="true"><strong class="mode-option-title">逐爻亲投</strong><small class="mode-option-sub">每次一爻</small></button>
+                  <button type="button" class="mode-btn mode-option-card" data-mode="manual" aria-pressed="false"><strong class="mode-option-title">手动录入</strong><small class="mode-option-sub">填写六爻</small></button>
+                </div>
+                <div id="manualCastPanel" class="accordion-expand" inert>
+                  <div class="accordion-inner">
+                    <div class="manual-lines" id="manualLines"></div>
+                    <p id="manualCastStatus" class="reading-note" role="status"></p>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <details class="calendar-settings" name="cast-options">
+              <summary class="cast-tile control-tile"><span class="tile-icon-well"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span><span class="tile-text"><span class="tile-label">取用时间</span><strong class="tile-value" id="castTimeValue">此刻</strong></span><span class="tile-chevron" aria-hidden="true">▾</span></summary>
+              <div class="cast-option-body calendar-option-body time-tray">
+                <label for="dayGanzhi">仅指定日柱</label>
+                <select id="dayGanzhi"></select>
+                <div class="day-lookup-row">
+                  <div><label for="dayLookupDate">公历日期</label><input type="date" id="dayLookupDate" min="1900-01-01" max="2100-12-31"></div>
+                  <div><label for="dayLookupTime">时间（可选）</label><input type="time" id="dayLookupTime"></div>
+                </div>
+                <p class="cast-calendar-note">按设备本地时间排盘，零点换日，年、月柱按节气。仅指定日柱时不推定年月时柱。</p>
+              </div>
+            </details>
+          </div>
+          <div class="cast-actions ritual-enter" style="--d:3">
+            <div id="systemCastPanel">
+              <select id="castPace" aria-label="起卦节奏" hidden><option value="step">逐爻亲投</option><option value="all">逐爻慢摇</option><option value="quick">一键摇卦</option></select>
+              <button class="cast-btn sculpted-cta" id="castBtn" type="button" aria-describedby="castQuotaHint"><span class="cta-main-label">开始摇卦 <span class="cta-arrow" aria-hidden="true">→</span></span><span class="cast-quota-badge cta-pill-counter" aria-hidden="true">余 3/3</span></button>
+            </div>
+            <button class="cast-btn sculpted-cta" id="manualCastBtn" type="button" aria-describedby="castQuotaHint" hidden><span class="cta-main-label">生成排盘 <span class="cta-arrow" aria-hidden="true">→</span></span><span class="cast-quota-badge cta-pill-counter" aria-hidden="true">余 3/3</span></button>
+            <div class="cast-quota-hint" id="castQuotaHint"></div>
+          </div>
+          <div class="coin-log" id="coinLog"></div>
+        </div>
+      </div>
+      <div class="cast-result plate-card">
+        <div class="cast-summary" id="castSummary" tabindex="-1" hidden>
+          <div class="plate-view-bar">
+            <div role="group" aria-label="排盘显示模式" class="plate-view-switch">
+              <button type="button" data-plate-view="simple" aria-pressed="true">新手模式</button>
+              <button type="button" data-plate-view="pro" aria-pressed="false">专业模式</button>
+            </div>
+            <button type="button" class="save-cast" id="saveCast" aria-live="polite" title="卦簿保存在当前浏览器">存入卦簿</button>
+          </div>
+          <div class="plate-question" hidden>
+            <span>所问</span>
+            <button id="toggleQuestion" type="button" aria-controls="plateQuestion" aria-expanded="false" hidden>展开问题</button>
+            <p id="plateQuestion"></p>
+          </div>
+          <div class="cast-guide">
+          <div id="castDiagram"></div>
+          <section class="local-reading" id="localReading" aria-labelledby="localTitle">
+            <header><h3 id="localTitle">卦象导读</h3><span>通用卦意 · 无需 AI</span></header>
+            <p data-overview></p>
+            <details data-lines>
+              <summary>看世应与逐爻变化</summary>
+              <p data-pair></p>
+              <ul data-notes></ul>
+              <p class="reading-note">从最下面的初爻读到最上面的上爻。点下方排盘里的规则标签，可以查看依据。</p>
+            </details>
+            <details>
+              <summary>常用术语白话解释</summary>
+              <dl class="plain-terms">
+                <dt>爻（yáo）</dt><dd>卦图中的一条线。连着的是阳爻，中间断开的是阴爻。由下往上数，一共六条。</dd>
+                <dt>本卦、动爻、变卦</dt><dd>摇出的原图叫本卦。画圈或打叉的线叫动爻，把这些线的阴阳翻转，就得到变卦。它提供另一种观察角度，不代表事情一定会这样发展。</dd>
+                <dt>世爻、应爻</dt><dd>“世”一般指自己，“应”可以指对方或所问的环境。先在图里找到这两个字，再看它们的关系。</dd>
+                <dt>五行、生克</dt><dd>木、火、土、金、水是五种分类。“生”指一方给另一方支持，“克”指约束，“比和”指两边同类。单凭生克不能判断好坏。</dd>
+                <dt>纳甲、六亲、用神</dt><dd>给每条线配上干支，叫纳甲。父母、兄弟、子孙、妻财、官鬼是爻的角色名，也能指事情或物品。按问题选出的重点叫用神。</dd>
+                <dt>六神、飞神、伏神</dt><dd>青龙、朱雀等六神是辅助理解的标记。某个角色在本卦中没出现时，从本宫首卦借来参考的叫伏神，同一位置上原有的爻叫飞神。</dd>
+                <dt>四柱、旬空</dt><dd>四柱用干支记录年、月、日、时。每十天有两个地支轮不到，叫旬空，也叫空亡。标了“空”仍要结合其他条件看。</dd>
+                <dt>月破、日冲</dt><dd>一条爻的地支与当月地支相冲叫月破，与当天地支相冲叫日冲。可以把冲理解为有股相反的力。</dd>
+                <dt>回头生、克、合、冲</dt><dd>看同一位置变化后的爻怎样影响原爻。五行上看支持或约束，地支上看牵合或冲开。比如子水变丑土，既有回头合，也有回头克。</dd>
+                <dt>进神、退神</dt><dd>同一条线变化前后的地支按特定次序前进或后退，传统上用来观察力量是趋强还是趋弱。</dd>
+                <dt>飞生伏、伏生飞、飞克伏、伏克飞</dt><dd>先读前一个字，便知道谁在起作用。比如飞生伏指明面上的爻支持伏神，伏克飞指伏神约束明面上的爻。飞伏比和指两者五行相同。</dd>
+              </dl>
+            </details>
+          </section>
+          </div>
+          <section class="ai-handoff" aria-labelledby="handoffTitle">
+            <h3 id="handoffTitle">复制并打开 AI</h3>
+            <p id="platePromptHint" class="reading-note plate-share-note" role="status"></p>
+            <div class="chat-choices">
+              <button type="button" data-chat="https://chat.deepseek.com/" data-app="dpsk://chat/new" data-package="com.deepseek.chat">DeepSeek</button>
+              <button type="button" data-chat="https://www.doubao.com/chat/" data-app="doubao://doubao-chat" data-package="com.larus.nova">豆包</button>
+              <button type="button" data-chat="https://www.qianwen.com/" data-app="tongyi://page/root" data-package="com.aliyun.tongyi">千问</button>
+              <button type="button" data-chat="https://chatgpt.com/" data-app="chatgpt://" data-package="com.openai.chatgpt">ChatGPT</button>
+            </div>
+            <div class="prompt-guide">
+              <a id="retryChatApp" rel="noreferrer" hidden>重试打开</a>
+              <a id="openAiChat" target="_blank" rel="noopener noreferrer" hidden></a>
+              <button type="button" id="manualPrompt" hidden>手动复制</button>
+            </div>
+            <button type="button" class="share-prompt" id="sharePrompt" hidden>用系统分享问题和卦盘</button>
+            <textarea id="plateCopyFallback" rows="4" readonly hidden aria-label="请手动复制"></textarea>
+          </section>
+          <div class="cast-next-actions">
+            <button class="cast-btn" id="copyPlatePromptBtn" type="button" aria-describedby="platePromptHint">仅复制提示词</button>
+            <button class="ai-btn ghost" id="gotoAiTabBtn" type="button">站内解读<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+          <button type="button" class="plate-expand" id="expandPlate" aria-expanded="false" aria-controls="castCalendarSummary plateWrap">查看完整排盘</button>
+          <dl id="castCalendarSummary" class="cast-calendar-summary" aria-label="四柱与旬空">
+            <div><dt>年柱</dt><dd data-calendar-field="year_ganzhi"></dd></div>
+            <div><dt>月柱</dt><dd data-calendar-field="month_ganzhi"></dd></div>
+            <div><dt>日柱</dt><dd data-calendar-field="day_ganzhi"></dd></div>
+            <div><dt>时柱</dt><dd data-calendar-field="hour_ganzhi"></dd></div>
+            <div><dt>旬空</dt><dd data-calendar-field="kongwang"></dd></div>
+          </dl>
+          <details class="plate-calendar"><summary>起卦详情</summary>
+            <div class="plate-calendar-content">
+              <p data-plate-detail="dateText"></p>
+              <p data-plate-detail="palaceText"></p>
+              <p data-plate-detail="lowerUpperText"></p>
+            </div>
+          </details>
+          <div class="cast-next" id="castNext" hidden>
+            <div class="plate-copy-actions">
+              <button class="ai-btn ghost" id="copyPlateTextBtn" type="button">复制文本排盘</button>
+              <button class="ai-btn ghost" id="newCastBtn" type="button">另起一卦</button>
+              <button class="ai-btn ghost" id="copyPlateShareBtn" type="button" aria-describedby="plateShareLimit">复制分享链接</button>
+              <button class="ai-btn ghost" id="openPlateImageBtn" type="button" aria-haspopup="dialog" aria-controls="plateImageDialog">分享长图</button>
+            </div>
+            <p id="plateSharedNotice" class="reading-note plate-share-note" hidden>已加载分享卦盘（仅展示盘面与起卦时间）</p>
+            <p id="plateShareLimit" class="reading-note plate-share-note" hidden>复制分享链接需要完整的起卦时间。</p>
+          </div>
+        </div>
+        <div class="plate" id="plateWrap" tabindex="-1">
+          <div class="placeholder" hidden></div>
+        </div>
+      </div>
+      <section id="castWorkbench" class="cast-workbench studio-grid" aria-label="左盘右断" hidden>
+        <div class="workbench-plate stagger-in" style="--d:0" role="region" aria-label="当前卦盘"></div>
+      </section>
+    </div>
+  </section>
+
+
+</div>
+
+<!-- ===================== TAB 3 ===================== -->
+<div class="panel view-section" id="guide" role="tabpanel" aria-labelledby="tabbtn-guide" tabindex="0">
+  <section class="block">
+    <h2>断卦要看什么</h2>
+    <p class="desc">六爻是一套很成体系的推演方法，入门顺序大致是这样：</p>
+    <ol class="guide-list">
+      <li><h3>装卦</h3><p>先把本卦六爻的纳甲干支、五行、六神都排出来 —— 也就是"起卦排盘"标签页做的事，这是所有后续判断的地基。</p></li>
+      <li><h3>定六亲</h3><p>把本宫五行和每一爻的纳甲五行对比，标出父母、兄弟、子孙、妻财、官鬼：生我者为父母，我生者为子孙，克我者为官鬼，我克者为妻财，同我者为兄弟。"起卦排盘"里已经按这套规则自动标好了，摇一卦对照着看最直观。</p></li>
+      <li><h3>找用神</h3><p>根据所问之事确定这一卦要重点盯住哪个六亲，下面有一张速查表。</p></li>
+      <li><h3>看世应</h3><p>世爻代表求测人自己，应爻代表对方或所问之事，世应生克决定关系的走向，排盘表里已标出。</p></li>
+      <li><h3>论旺衰</h3><p>用神在当令（当季）是旺是衰，日辰对它是生是克是合是冲，是判断吉凶的核心手法，下面也有速查表。</p></li>
+      <li><h3>看变爻与空亡</h3><p>老阳、老阴会"变"，本卦是当下，变卦是走向；爻逢空亡则暂时"不起作用"，出空、冲空之时才应验，这两点排盘表里也已标出。</p></li>
+    </ol>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>用神速查</h2>
+    <div class="block-collapse-body">
+    <p class="desc">测什么事，就盯住卦里对应的这个六亲看它的旺衰生克。</p>
+    <table class="ref ref-cards">
+      <thead><tr><th>所测之事</th><th>用神</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td data-th="所测之事">求财、生意</td><td data-th="用神">妻财</td><td data-th="备注">财爻旺相、不被日月刑克为好</td></tr>
+        <tr><td data-th="所测之事">婚姻</td><td data-th="用神">男测看妻财 · 女测看官鬼</td><td data-th="备注">同时看世应是否相生相合</td></tr>
+        <tr><td data-th="所测之事">疾病</td><td data-th="用神">官鬼（病）· 父母（药、医）</td><td data-th="备注">官鬼旺表示病重，子孙旺主吉（子孙克官鬼）</td></tr>
+        <tr><td data-th="所测之事">考试、求职、官运</td><td data-th="用神">官鬼</td><td data-th="备注">官鬼旺相、生世为宜</td></tr>
+        <tr><td data-th="所测之事">子女、晚辈</td><td data-th="用神">子孙</td><td data-th="备注">子孙爻代表后代、也代表福气与消灾之神</td></tr>
+        <tr><td data-th="所测之事">父母、长辈、房产、合同文书</td><td data-th="用神">父母</td><td data-th="备注">父母爻也主辛劳、忧虑</td></tr>
+        <tr><td data-th="所测之事">兄弟、朋友、合伙人</td><td data-th="用神">兄弟</td><td data-th="备注">兄弟旺常主破财、争抢</td></tr>
+        <tr><td data-th="所测之事">出行、诉讼</td><td data-th="用神">视具体所问再定</td><td data-th="备注">出行看世爻安稳与否，诉讼看官鬼与世应</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>旺相休囚死（按月令）</h2>
+    <div class="block-collapse-body">
+    <p class="desc">用神的五行在当前月份是旺是衰，看这张表就知道大方向。旺、相为得力；休、囚、死为不得力，需要日辰再生扶才行。</p>
+    <div class="scroll-hint" hidden>← 左右滑动查看完整表格 →</div>
+    <table class="ref ref-wide ref-cards">
+      <thead><tr><th>月令</th><th>旺</th><th>相</th><th>休</th><th>囚</th><th>死</th></tr></thead>
+      <tbody>
+        <tr><td data-th="月令">春（寅卯月）</td><td data-th="旺">木</td><td data-th="相">火</td><td data-th="休">水</td><td data-th="囚">金</td><td data-th="死">土</td></tr>
+        <tr><td data-th="月令">夏（巳午月）</td><td data-th="旺">火</td><td data-th="相">土</td><td data-th="休">木</td><td data-th="囚">水</td><td data-th="死">金</td></tr>
+        <tr><td data-th="月令">秋（申酉月）</td><td data-th="旺">金</td><td data-th="相">水</td><td data-th="休">土</td><td data-th="囚">火</td><td data-th="死">木</td></tr>
+        <tr><td data-th="月令">冬（亥子月）</td><td data-th="旺">水</td><td data-th="相">木</td><td data-th="休">金</td><td data-th="囚">土</td><td data-th="死">火</td></tr>
+        <tr><td data-th="月令">四季月（辰戌丑未月）</td><td data-th="旺">土</td><td data-th="相">金</td><td data-th="休">火</td><td data-th="囚">木</td><td data-th="死">水</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>合、冲对照</h2>
+    <div class="block-collapse-body">
+    <p class="desc">日辰或动爻和某一爻构成"合"或"冲"，会改变那一爻的状态：合主牵绊、稳定（有时反而是"绊住不动"）；冲主动荡、离散，也可能是"暗动"。</p>
+    <table class="ref" style="margin-bottom:14px;">
+      <tr><th>六合</th><td colspan="6">子丑合　寅亥合　卯戌合　辰酉合　巳申合　午未合</td></tr>
+    </table>
+    <table class="ref">
+      <tr><th>六冲</th><td colspan="6">子午冲　丑未冲　寅申冲　卯酉冲　辰戌冲　巳亥冲</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>空亡是什么</h2>
+    <div class="block-collapse-body">
+    <p class="desc">六十甲子每十天一"旬"，每旬总有两个地支轮不上和天干搭配，这两个地支当天就叫"空亡"。卦中某爻的地支若正好落在当天的空亡上，这一爻暂时"落空"、力量打折，通常要等到它"出空"（空亡期过去）或被"冲空"（遇到相冲之爻）才会应验。"起卦排盘"里已按你选的日柱自动标出哪些爻空亡。</p>
+    </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>伏神是什么</h2>
+    <div class="block-collapse-body">
+    <p class="desc">一个卦六个爻，最多只能同时排出六种六亲，但父母、兄弟、子孙、妻财、官鬼一共五种，实际常出现某一种六亲在卦中六爻里一个都没有的情况——这就要去它所属的"本宫首卦"（也就是排盘表里标出的那个"XX宫"对应的八纯卦）里，把缺的那个六亲对应的爻找出来，叠在原来爻位（称"飞神"）之下，叫作"伏神"。断卦时如果用神恰好不上卦，就要靠伏神来补位分析，同时还要看伏神能不能被飞神生扶、能不能"出伏"（透出来发挥作用），这是六亲分析里进阶但很常用的一环。</p>
+    </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>常用术语速查</h2>
+    <div class="block-collapse-body">
+    <table class="ref ref-cards">
+      <thead><tr><th>术语</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td data-th="术语">本卦 / 变卦</td><td data-th="含义">摇出来的原始卦为本卦；有动爻时，动爻阴阳互变后组成的新卦为变卦</td></tr>
+        <tr><td data-th="术语">动爻 / 变爻</td><td data-th="含义">摇出老阳、老阴的那一爻，是卦中变化的信号，往往是事情的转折点</td></tr>
+        <tr><td data-th="术语">世爻 / 应爻</td><td data-th="含义">世爻代表求测人自己；应爻代表对方、对手或所测之事</td></tr>
+        <tr><td data-th="术语">用神</td><td data-th="含义">根据所问之事选定的、这一卦里要重点分析的那个六亲</td></tr>
+        <tr><td data-th="术语">元神 / 忌神</td><td data-th="含义">生助用神的六亲为元神（帮手）；克制用神的六亲为忌神（阻力）</td></tr>
+        <tr><td data-th="术语">飞神 / 伏神</td><td data-th="含义">卦中实际排出的爻为飞神；六亲不全时从本宫首卦借来补位的爻为伏神</td></tr>
+        <tr><td data-th="术语">月建 / 日辰</td><td data-th="含义">起卦当月的地支为月建，当日的地支为日辰，两者是判断爻位旺衰最重要的两把尺子</td></tr>
+        <tr><td data-th="术语">旬空（空亡）</td><td data-th="含义">爻的地支落在当天所属"旬"的空亡地支上，力量暂时打折</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="block block-collapse">
+    <h2>参考古籍</h2>
+    <div class="block-collapse-body">
+    <p class="desc">六爻纳甲这套方法不是凭空来的，历代累积下不少专著，有兴趣深入可以顺着这个脉络找原书或今人注本来读：</p>
+    <table class="ref ref-cards">
+      <thead><tr><th>典籍</th><th>大致定位</th></tr></thead>
+      <tbody>
+        <tr><td data-th="典籍">《周易》（易经）</td><td data-th="大致定位">六十四卦、卦爻辞的源头，六爻占法最终都建立在这套符号系统上</td></tr>
+        <tr><td data-th="典籍">《京氏易传》（旧题西汉·京房）</td><td data-th="大致定位">相传纳甲、八宫、世应、飞伏等理论体系由此奠基，是纳甲筮法的理论源头</td></tr>
+        <tr><td data-th="典籍">《火珠林》（旧题麻衣道者 / 托名京房）</td><td data-th="大致定位">现存最早的以钱代蓍、纳甲配六亲断卦的专著，"火珠林法"因此得名，是六爻纳甲实操的直接源头</td></tr>
+        <tr><td data-th="典籍">《黄金策》（相传明·刘伯温，作者存疑）</td><td data-th="大致定位">六爻断卦口诀歌赋的重要来源，后被收入《卜筮正宗》</td></tr>
+        <tr><td data-th="典籍">《卜筮正宗》（清·王洪绪）</td><td data-th="大致定位">集大成之作，体系完整、案例丰富，是后世学六爻最常用的入门到进阶教材之一</td></tr>
+        <tr><td data-th="典籍">《增删卜易》（清·野鹤老人）</td><td data-th="大致定位">另一部重要实战典籍，以真实占例多、讲解直白著称</td></tr>
+        <tr><td data-th="典籍">《易冒》（清·程良玉）</td><td data-th="大致定位">清代六爻另一部代表性著作，理论与案例并重</td></tr>
+      </tbody>
+    </table>
+    <p class="desc" style="margin-top:10px;">部分作者归属在学界仍有争议（比如《黄金策》托名刘伯温的说法就流传已久但缺乏定论），列出来是给你一个查阅方向，具体考据以严谨的今人校注本为准。</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>下一步</h2>
+    <p class="desc">以上这些是断卦时最常翻的几张表：世应、六亲已经在排盘工具里自动生成，用神、旺衰、合冲、空亡、伏神就靠这几张速查表现查现用。多摇几卦、多对着表走一遍分析流程，会比死记硬背快很多。六爻是传统文化中的一套象数推演体系，这里的内容仅作学习与文化了解之用。</p>
+  </section>
+</div>
+
+<!-- ===================== TAB 4 ===================== -->
+<div class="panel view-section" id="ai" role="tabpanel" aria-labelledby="tabbtn-ai" tabindex="0">
+  <section class="reading-workspace reading-column" id="readingWorkspace">
+    <div class="ai-box">
+    <div class="reading-composer studio-composer-card stagger-in" style="--d:1">
+      <div class="composer-head">
+        <h2>问策断卦</h2>
+        <button type="button" class="provider-pill" id="toggleSettingsBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="aiSettings"><span class="status-dot" aria-hidden="true"></span><span id="composerProviderStatus"></span></button>
+      </div>
+    <div class="current-cast-status" id="currentCastStatus" style="display:none;">
+      <span id="currentCastSummary"></span>
+      <button type="button" class="text-action" id="viewCurrentCastBtn" aria-controls="castSummary"><span class="plate-shortcut-mobile">看盘面 <span aria-hidden="true">↑</span></span><span class="plate-shortcut-desktop">定位左盘 <span aria-hidden="true">←</span></span></button>
+    </div>
+      <div class="studio-question-well">
+      <textarea class="studio-question-input" id="questionInput" autocomplete="off" aria-label="想问的问题" maxlength="500" aria-describedby="readingQuestionStatus" placeholder="写下你的问题，以及会影响判断的背景。"></textarea>
+      <div class="char-counter" id="questionCharCounter">0 / 500 字</div>
+      <p id="readingQuestionStatus" class="reading-note" role="status"></p></div>
+      <div class="studio-toolbar">
+        <div class="studio-toolbar-left">
+          <div id="backgroundCheck"><button type="button" class="switch-chip" id="bgSwitch" role="switch" aria-checked="false" aria-controls="backgroundFields"><span>核实背景</span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></div>
+        </div>
+        <div class="studio-toolbar-right compose-actions">
+          <button class="ai-btn pill-action-btn" id="promptBtn">用其他 AI 解读</button>
+          <button class="ai-btn compact-cta" id="interpretBtn">AI 解读 <span aria-hidden="true">→</span></button>
+          <button class="ai-btn pill-action-btn stop" id="stopGenBtn" style="display:none;">停止生成</button>
+        </div>
+      </div>
+        <div id="backgroundFields" class="accordion-expand" inert><div class="accordion-inner"><div class="background-fields">
+        <p id="backgroundProviderNote" hidden>联网核实仅支持 DeepSeek 官方接口。</p>
+        <div id="backgroundProviderControls">
+        <p class="reading-note">只填公开对象名称，不填私人问题。使用 DeepSeek 搜索及 Jina 公开网页读取，搜索会产生 API 费用。</p>
+        <label for="backgroundSubject">待核实对象</label>
+        <input id="backgroundSubject" maxlength="40" autocomplete="off" placeholder="例如：王者万象棋">
+        <div class="ai-row"><button id="backgroundSearchBtn" class="ai-btn ghost" type="button">查询公开背景</button><button id="backgroundStop" class="ai-btn ghost" type="button" hidden>停止查询</button><button id="backgroundClear" class="ai-btn ghost" type="button">清除背景</button></div>
+        <p id="backgroundStatus" class="reading-note" role="status" aria-live="polite"></p>
+        <div id="backgroundSources"></div>
+        <label id="backgroundConfirmLabel" class="background-confirm" hidden><input id="backgroundConfirm" type="checkbox">我已核对对象及适用模式，将此背景用于当前问题</label>
+        </div>
+        </div></div></div>
+      <span class="ai-status" id="aiStatus" role="status"></span>
+    </div>
+
+      <section id="readingPanel" class="reading-panel reading-card" hidden aria-label="AI 解读">
+        <p id="readingStatus" role="status"></p>
+        <div id="readingTurns"></div>
+        <div id="readingExportArea" class="reading-card export-card" hidden>
+          <label for="readingPrompt">复制提示词给外部 AI</label>
+          <textarea id="readingPrompt" class="prompt-output-text" readonly rows="7"></textarea>
+          <div class="ai-row reading-export-actions"><button id="readingCopyPrompt" class="ai-btn ghost" type="button">复制给 AI</button><button id="readingCancelExport" class="ai-btn ghost" type="button">取消本轮导出</button></div>
+          <label for="readingPaste">贴回外部回复</label>
+          <textarea id="readingPaste" class="prompt-output-text" maxlength="64001" rows="5" placeholder="粘贴外部 AI 的自然语言回复，无需 JSON 或特定格式"></textarea>
+          <button id="readingImport" class="ai-btn" type="button">整理并显示解读</button>
+        </div>
+        <div class="ai-row reading-result-actions"><button id="readingCopyAll" class="ai-btn ghost" type="button">复制本次对话</button><button id="readingClear" class="ai-btn ghost" type="button">清空本次解读</button></div>
+        <details id="readingRegistration" class="reading-registration" hidden><summary>本地判断登记</summary><button class="ai-btn ghost" id="openReadingRegistrationBtn" type="button" aria-haspopup="dialog">到卦簿登记这一卦</button></details>
+        <div id="readingFollowArea" class="followup-bar" hidden>
+          <label for="readingFollow" class="visually-hidden">继续追问同一件事</label>
+          <textarea id="readingFollow" class="followup-input" maxlength="500" rows="1" placeholder="针对这一卦继续追问…"></textarea>
+          <div class="char-counter" id="followUpCharCounter">0 / 500 字</div>
+          <div class="ai-row"><button id="readingFollowApi" class="ai-btn" type="button">继续追问</button><button id="readingFollowExport" class="ai-btn ghost" type="button">导出追问提示词</button></div>
+        </div>
+        <p id="readingStorageNote" class="reading-note">已保存在本机历史。刷新或离开超过 30 分钟后清空当前卦盘与内容。</p>
+      </section>
+    </div>
+  </section>
+</div>
+
+</main>
+<footer class="site-footer">
+  <p class="site-footer-note">卦簿保存在当前浏览器</p>
+  <a class="source-link" href="https://github.com/1eakkkk/liuyao-tool" target="_blank" rel="noopener noreferrer" aria-label="在新标签页查看 GitHub 源码，喜欢的话可点 Star">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/></svg>
+    <span>GitHub</span>
+  </a>
+</footer>
+
+<dialog class="ai-settings drawer-panel" id="aiSettings" aria-labelledby="settingsTitle">
+  <div class="sheet-grip drawer-grabber" aria-hidden="true"></div>
+  <header class="settings-header drawer-header">
+    <div>
+      <h2 id="settingsTitle">解读设置</h2>
+    </div>
+    <button type="button" id="closeSettingsBtn" class="settings-close" aria-label="关闭设置">✕</button>
+  </header>
+  <div class="settings-content drawer-body">
+  <div class="provider-banner">
+    <p class="settings-active-provider" role="status">当前生效：<strong id="activeProviderName"></strong><span id="activeProviderState"></span></p>
+    <p id="providerDraftStatus" role="status" hidden>有未保存修改</p>
+  </div>
+
+  <div class="settings-group">
+    <p class="setting-label">服务商</p>
+    <select id="aiProviderSelect" class="segment-source" data-segment-source tabindex="-1" aria-hidden="true" aria-label="服务商">
+      <option value="deepseek">DeepSeek 官方（默认）</option>
+      <option value="siliconflow">硅基流动 SiliconFlow</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="custom">自定义 OpenAI 兼容</option>
+    </select>
+    <div class="seg-track" id="providerTabs" role="group" aria-label="服务商" data-segment-for="aiProviderSelect" tabindex="-1"><span class="seg-thumb" aria-hidden="true"></span><button type="button" data-value="deepseek" aria-pressed="false">DeepSeek</button><button type="button" data-value="siliconflow" aria-pressed="false">硅基流动</button><button type="button" data-value="openrouter" aria-pressed="false">OpenRouter</button><button type="button" data-value="custom" aria-pressed="false">自定义</button></div>
+    <details id="compatibleProviderFold" class="field-accordion">
+      <summary hidden>兼容接口配置</summary>
+      <div id="compatibleProviderFields">
+      <div class="settings-field"><label for="providerBaseUrl">Base URL</label><input type="url" class="setting-input" id="providerBaseUrl" autocomplete="off" spellcheck="false" placeholder="https://example.com/v1"></div>
+      <p class="ai-key-hint">若接口不是标准 /v1 路径，可直接填写完整 /chat/completions 地址。浏览器直接请求所填地址，需要目标接口支持跨域（CORS）调用。</p>
+      <div class="settings-field"><label for="providerModel">模型 ID</label><input type="text" class="setting-input" id="providerModel" list="providerModelList" autocomplete="off" spellcheck="false"><datalist id="providerModelList"></datalist></div>
+      <div class="settings-field"><label for="providerKey">API Key（仅保存在本机浏览器）</label><input type="password" class="setting-input" id="providerKey" autocomplete="off" spellcheck="false"></div>
+      <p class="ai-key-hint">当前为自定义接口，费用以服务商账单为准。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="settings-group" id="deepseekKeyFields">
+    <div class="settings-group-title">DeepSeek API Key</div>
+    <div class="ai-settings-row">
+      <div>
+        <label for="apiKeyInput">Key（保存在本机，仅随请求发送给 DeepSeek）<span class="key-status" id="apiKeyStatus"></span></label>
+        <input type="text" id="apiKeyInput" class="key-input" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text">
+        <div class="ai-key-hint">· <a class="ai-key-link" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">没有Key？去DeepSeek领取 →</a></div>
+      </div>
+      <button class="ai-btn pill-action-btn" id="saveKeyBtn">保存 Key</button>
+      <button class="ai-btn ghost quiet danger" id="clearKeyBtn">清除 Key</button>
+    </div>
+  </div>
+
+  <div class="settings-group model-settings">
+    <div class="settings-group-title">模型</div>
+    <div class="settings-field">
+      <select id="modelSelect" class="segment-source" data-segment-source tabindex="-1" aria-hidden="true" aria-label="DeepSeek 模型">
+        <option value="deepseek-flash">V4.1-Flash（默认·便宜·快速）</option>
+        <option value="deepseek-v4-pro">V4-Pro</option>
+      </select>
+      <div class="seg-track" id="modelTabs" role="group" aria-label="DeepSeek 模型" data-segment-for="modelSelect" tabindex="-1"><span class="seg-thumb" aria-hidden="true"></span><button type="button" data-value="deepseek-flash" aria-pressed="false">V4.1 Flash</button><button type="button" data-value="deepseek-v4-pro" aria-pressed="false">V4 Pro</button></div>
+      <div class="ai-key-hint">不同模型的速度与费用不同，实际结果及账单以服务商为准。</div>
+    </div>
+  </div>
+
+  <div class="ai-row provider-actions">
+    <button class="ai-btn pill-action-btn" id="testProviderBtn" type="button">测试连接</button>
+    <button class="ai-btn compact-cta" id="saveProviderBtn" type="button">保存接口</button>
+  </div>
+  <p id="providerFeedback" class="ai-key-hint" role="status"></p>
+
+  <div class="settings-group">
+    <div class="settings-group-title">回复风格</div>
+    <div class="settings-field">
+      <label for="styleSelect">回复风格（字数与展开程度）</label>
+      <select id="styleSelect">
+        <option value="brief">精简（300-400字）</option>
+        <option value="deep">深究（700-800字·展开分析）</option>
+        <option value="custom">自定义</option>
+      </select>
+    </div>
+    <div class="settings-field" id="customStyleWrap" style="display:none;">
+      <label for="customStyleInput">自定义回复风格说明</label>
+      <textarea id="customStyleInput" placeholder="比如：语气冷静克制，只给结论不铺垫，控制在150字以内"></textarea>
+    </div>
+  </div>
+
+  <details class="advanced-settings" id="advancedSettings"><summary>高级设置 <span>人设、推理档位与费用估算</span></summary>
+  <div class="settings-group"><div class="settings-group-title">卜者人设</div>          <div class="settings-field">
+      <label for="roleSelect">卜者人设（说话方式与性格）</label>
+      <select id="roleSelect">
+        <option value="classic">沉稳直断（默认）</option>
+        <option value="sharp">犀利简练</option>
+        <option value="warm">温和体贴</option>
+        <option value="plain">大白话唠嗑</option>
+        <option value="bluff">说书先生排场</option>
+        <option value="cryptic">半文言黑话</option>
+        <option value="custom">自定义</option>
+      </select>
+      <div class="ai-key-hint" id="roleHint"></div>
+    </div>
+    <div class="settings-field" id="customRoleWrap" style="display:none;">
+      <label for="customRoleInput">自定义人设说明</label>
+      <textarea id="customRoleInput" placeholder="比如：像个话不多的老先生，只在关键处开口，语气沉稳"></textarea>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="settings-group-title">推理档位</div>
+    <div class="settings-field">
+      <label for="effortSelect">AI 想多深、花多少 token</label>
+      <select id="effortSelect">
+        <option value="high">High（够用·更省）</option>
+        <option value="max">Max（更深·更贵）</option>
+      </select>
+      <div class="ai-key-hint">风格管字数长短，档位管想多深、花多少钱。</div>
+    </div>
+  </div>
+
+  <div class="settings-group collapsible" id="priceOverrideGroup">
+    <div class="settings-group-title">费用估算单价（可选）<span class="collapse-hint"></span></div>
+    <div class="settings-group-body">
+      <div class="price-override-grid">
+        <div><label for="priceHit">缓存命中</label><input type="number" id="priceHit" step="0.001" min="0" placeholder="0.05"></div>
+        <div><label for="priceMiss">缓存未命中</label><input type="number" id="priceMiss" step="0.01" min="0" placeholder="1.5"></div>
+        <div><label for="priceOutput">输出</label><input type="number" id="priceOutput" step="0.01" min="0" placeholder="4.5"></div>
+      </div>
+      <div class="ai-key-hint">跟着上面选的模型走，不确定就留空用默认值；这里填的是闲时单价，高峰单价会自动按2倍算，不用单独填。</div>
+      <div class="ai-row">
+        <button class="ai-btn ghost" id="savePriceOverrideBtn">保存单价</button>
+        <button class="ai-btn ghost" id="resetPriceOverrideBtn">恢复默认</button>
+      </div>
+    </div>
+  </div>
+
+  </details>
+</div>
+  <p id="settingsFeedback" class="toast-pill drawer-toast" role="status" aria-live="polite"></p>
+</dialog>
+
+<dialog id="journalDialog" class="journal-dialog drawer-panel" aria-labelledby="journalTitle">
+  <header class="journal-header drawer-header">
+    <button type="button" id="journalBackBtn" class="journal-tool" hidden>‹ 卦簿</button>
+    <h2 id="journalTitle">我的卦簿</h2>
+    <div class="journal-header-actions">
+      <button type="button" id="journalBackupBtn" class="journal-tool">备份</button>
+      <button type="button" id="journalMoreBtn" class="journal-tool" aria-label="更多记录操作" aria-expanded="false" aria-controls="journalMore" hidden>···</button>
+      <button type="button" id="closeJournalBtn" class="settings-close" aria-label="关闭卦簿">✕</button>
+    </div>
+  </header>
+  <div class="journal-tabs" id="journalTabs" role="tablist" aria-label="卦簿记录" hidden>
+    <button type="button" id="journalTabReading" role="tab" aria-selected="true" aria-controls="journalReading" data-journal-tab="reading">解读</button>
+    <button type="button" id="journalTabPlate" role="tab" aria-selected="false" aria-controls="journalPlate" data-journal-tab="plate" tabindex="-1">原卦</button>
+    <button type="button" id="journalTabReview" role="tab" aria-selected="false" aria-controls="journalReview" data-journal-tab="review" tabindex="-1">复盘<span class="journal-review-dot" hidden></span></button>
+  </div>
+  <div class="journal-body drawer-body">
+    <div class="history-panel" id="historyPanel">
+      <section id="journalListView">
+        <span id="historyCount" hidden>0</span>
+        <div class="history-search" hidden>
+          <label class="visually-hidden" for="aiHistorySearch">查找问过的事</label>
+          <input type="search" class="search-input-well" id="aiHistorySearch" placeholder="搜问题、卦名或卦宫" autocomplete="off">
+          <output class="visually-hidden" id="aiHistorySearchCount" aria-live="polite"></output>
+        </div>
+        <div id="journalFilters" class="journal-filters" role="group" aria-label="筛选问卦记录" hidden>
+          <button type="button" data-journal-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-journal-filter="pending" aria-pressed="false">待复盘</button>
+          <button type="button" data-journal-filter="overdue" aria-pressed="false">已逾期</button>
+          <button type="button" data-journal-filter="reviewed" aria-pressed="false">已有结果</button>
+        </div>
+        <div class="registration-due-banner" id="registrationDueBanner" hidden>
+          <span id="registrationDueText"></span>
+          <button type="button" class="journal-tool" id="gotoOverdueRegistrationsBtn">去复盘</button>
+        </div>
+        <div class="history-empty" id="historyEmpty">
+          <svg class="history-empty-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="27"/>
+            <path d="M32,5 A13.5,13.5 0 0,1 32,32 A13.5,13.5 0 0,0 32,59"/>
+            <circle class="eye" cx="32" cy="18.5" r="3"/>
+            <circle class="eye" cx="32" cy="45.5" r="3"/>
+          </svg>
+          <strong>还没有问卦记录</strong>
+          <p>完成解读后会在这里显示，已有备份也可以从「备份」恢复。</p>
+        </div>
+        <button type="button" class="journal-tool journal-reset-filters" id="journalResetFilters" hidden>清除筛选</button>
+        <div class="history-list" id="historyList" hidden></div>
+      </section>
+      <article id="journalDetail" class="history-detail" hidden>
+        <section id="journalReading" role="tabpanel" aria-labelledby="journalTabReading" tabindex="0"></section>
+        <section id="journalPlate" role="tabpanel" aria-labelledby="journalTabPlate" tabindex="0" hidden></section>
+        <section id="journalReview" role="tabpanel" aria-labelledby="journalTabReview" tabindex="0" hidden></section>
+      </article>
+      <section id="journalBackupView" hidden>
+        <section class="journal-backup" id="journalBackup" aria-label="备份与恢复">
+          <div class="journal-backup-content">
+            <p class="hint">问题、回答和备注会原样写入明文备份，请妥善保管文件。</p>
+            <div class="journal-backup-actions">
+              <button type="button" class="ai-btn ghost" id="exportJournalBackupBtn">导出卦簿 JSON</button>
+              <input type="file" id="journalBackupFile" accept=".json,application/json" hidden>
+              <button type="button" class="ai-btn ghost" id="chooseJournalBackupBtn">选择备份文件</button>
+            </div>
+            <output id="journalBackupFileName" for="journalBackupFile" aria-live="polite"></output>
+            <p id="journalBackupStatus" role="status"></p>
+            <button type="button" class="ai-btn ghost" id="openLegacyRegistrationImportBtn" hidden>前往判断登记导入</button>
+            <div class="journal-backup-preview" id="journalBackupPreview" hidden>
+              <h3>合并预览</h3>
+              <ul id="journalBackupCounts"></ul>
+              <p id="journalBackupLimit" class="journal-backup-warning" hidden></p>
+              <p class="hint">恢复备份不认证文件中的时间或预测真实性。</p>
+              <div class="journal-backup-actions">
+                <button type="button" class="ai-btn" id="confirmJournalBackupBtn">确认合并</button>
+                <button type="button" class="ai-btn ghost" id="cancelJournalBackupBtn">取消</button>
+              </div>
+            </div>
+            <details class="journal-backup-crypto" id="journalBackupCrypto">
+              <summary>口令加密选项（选填）</summary>
+              <div class="journal-backup-crypto-body">
+                <label for="journalBackupPassphrase">加密/解密口令（至少 8 位；留空则按普通明文导出）</label>
+                <input type="password" id="journalBackupPassphrase" class="setting-input" autocomplete="new-password" maxlength="128" placeholder="输入备份口令">
+                <button type="button" class="ai-btn ghost" id="decryptJournalBackupBtn" hidden>用口令解密并预览</button>
+              </div>
+            </details>
+          </div>
+        </section>
+        <details class="history-stats" hidden><summary>累计用量</summary><div class="ai-stats" id="aiStats"></div></details>
+        <details class="history-feedback registration-library" id="registrationLibrary">
+          <summary><span class="registration-summary-label">判断登记 <span id="registrationCount">0</span></span></summary>
+          <div id="registrationRecords"></div>
+          <div class="registration-export">
+            <p class="hint" id="registrationExportHint">导出的文件仅包含判断登记与实际结果。</p>
+            <button type="button" class="ai-btn ghost" id="exportFeedbackBtn" aria-describedby="registrationExportHint">导出登记与反馈</button>
+          </div>
+          <details class="registration-import">
+            <summary>导入与规则说明</summary>
+            <p class="hint">仅合并判断登记和登记结果。备份中的时间与预测未经核实。</p>
+            <div class="registration-file">
+              <input type="file" id="registrationImportFile" accept=".json,application/json" hidden>
+              <button type="button" class="ai-btn ghost" id="chooseRegistrationFileBtn">选择备份文件</button>
+              <output id="registrationFileName" for="registrationImportFile" aria-live="polite">未选择文件</output>
+            </div>
+            <p role="status" id="registrationImportStatus"></p>
+            <button type="button" class="ai-btn" id="registrationImportConfirm" hidden>确认合并导入</button>
+          </details>
+        </details>
+        <div class="journal-management" hidden><button class="ai-btn ghost quiet danger" id="clearHistoryBtn">清空历史</button></div>
+      </section>
+    </div>
+  </div>
+  <div id="journalMore" class="journal-popover" role="group" aria-label="记录操作" hidden>
+    <button type="button" class="journal-tool" id="copyJournalReadingBtn">复制全文</button>
+    <button type="button" class="journal-tool ghost-danger history-item-del" data-action="delete">删除这条</button>
+    <button type="button" class="journal-tool" data-action="close-journal">关闭卦簿</button>
+  </div>
+  <section id="journalLinePeek" class="journal-popover journal-line-peek" role="region" aria-labelledby="journalLineTitle" hidden>
+    <header><strong id="journalLineTitle"></strong><button type="button" class="journal-tool" id="journalLineClose" aria-label="关闭单爻速览">✕</button></header>
+    <p id="journalLineFacts"></p>
+    <button type="button" class="journal-tool" id="journalSeePlate">看全盘 ›</button>
+  </section>
+  <p id="journalFeedback" class="toast-pill drawer-toast" role="status" aria-live="polite"></p>
+</dialog>
+
+<dialog id="plateImageDialog" class="plate-image-dialog drawer-panel" aria-labelledby="plateImageTitle">
+  <div class="sheet-grip drawer-grabber" aria-hidden="true"></div>
+  <header class="drawer-header">
+    <h2 id="plateImageTitle">分享长图</h2>
+    <button type="button" id="closePlateImageBtn" class="settings-close" aria-label="关闭长图预览">✕</button>
+  </header>
+  <div class="drawer-body plate-image-body">
+    <div class="plate-image-privacy">
+      <button type="button" class="switch-chip" id="plateImageIncludeQuestion" role="switch" aria-checked="false">
+        <span>包含所问问题</span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+      </button>
+      <span id="plateImageNoQuestion" hidden>当前未填写问题</span>
+    </div>
+    <p id="plateImageStatus" class="plate-image-status" role="status" aria-live="polite"></p>
+    <button type="button" id="retryPlateImageBtn" class="ai-btn ghost" hidden>重新生成</button>
+    <figure id="plateImageFigure" class="plate-image-figure" hidden>
+      <img id="plateImagePreview" alt="六爻排盘长图">
+      <figcaption><span>手机端如未自动下载，可长按上方图片保存</span><a id="openPlateImageOriginal" target="_blank" rel="noopener">打开原图</a></figcaption>
+    </figure>
+  </div>
+  <footer class="plate-image-actions" id="plateImageActions" hidden>
+    <a id="downloadPlateImageBtn" class="ai-btn primary" download>下载 PNG</a>
+    <button type="button" id="copyPlateImageBtn" class="ai-btn ghost" hidden>复制图片</button>
+    <button type="button" id="sharePlateImageBtn" class="ai-btn ghost" hidden>系统分享</button>
+  </footer>
+</dialog>
+
+<script src="./vendor/cannon.js"></script>
+</body>
+</html>

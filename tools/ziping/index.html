@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子平八字 · 可稽核排盤引擎 — 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:28px;margin:0 0 8px}.sub{opacity:.75}
+main{max-width:860px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.85em;opacity:.75}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+label{display:block;margin:10px 0 4px;font-size:.92em;opacity:.9}
+input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px solid #2a3468;padding:8px 4px}th{color:#d4af37}
+.big{font-size:26px;letter-spacing:.18em;text-align:center;color:#d4af37}
+.err{color:#ff9c9c}.muted{opacity:.75;font-size:.92em}ul{margin:6px 0;padding-left:20px}
+h2{color:#d4af37;font-size:20px;margin:4px 0 10px}h3{color:#d4af37;font-size:16px;margin:14px 0 6px}
+</style>
+</head>
+<body>
+<header><h1>子平八字</h1><p class="sub">可稽核排盤引擎 · 旺衰／格局／用神附依據與反證</p></header>
+<main>
+<div class="card">
+<div class="row">
+<div><label for="date">出生日期（公曆）</label><input id="date" type="date" value="1995-08-20"></div>
+<div><label for="time">出生時間（當地鐘錶時間）</label><input id="time" type="time" value="10:20"></div>
+<div><label for="gender">性別（定大運順逆）</label><select id="gender"><option value="female">女</option><option value="male">男</option></select></div>
+<div><label for="tz">出生地時區</label><select id="tz">
+<option value="Asia/Shanghai">Asia/Shanghai（中國大陸）</option>
+<option value="Asia/Taipei">Asia/Taipei（台灣）</option>
+<option value="Asia/Hong_Kong">Asia/Hong_Kong（香港）</option>
+<option value="Asia/Singapore">Asia/Singapore（新加坡）</option>
+<option value="Asia/Tokyo">Asia/Tokyo（日本）</option>
+</select></div>
+<div><label for="lon">出生地經度（選填，東經為正）</label><input id="lon" type="number" step="0.01" placeholder="例：121.47"></div>
+<div><label for="tst">真太陽時校正</label><select id="tst"><option value="">不校正</option><option value="1">校正（需填經度）</option></select></div>
+</div>
+<button id="go" type="button">排盤分析</button>
+<p class="muted">全部計算在本機瀏覽器完成，不上傳任何資料。引擎判斷文字為原項目簡體原文。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+</main>
+<footer>原項目 <a href="https://github.com/yuerfeng-fly/ziping-engine" target="_blank" rel="noopener">yuerfeng-fly/ziping-engine</a>（MIT License，見 LICENSE 與 NOTICE），本站部署供學習交流。傳統文化與娛樂參考，不構成任何決策依據。</footer>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.7/lunar.js"></script>
+<script src="src/tz-data.js"></script>
+<script src="src/shensha-common.js"></script>
+<script src="src/bazi-core.js"></script>
+<script src="src/ziping-rulesets.js"></script>
+<script src="src/ziping-rules.js"></script>
+<script src="src/ziping-engine.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function evList(list){if(!list||!list.length)return '<p class="muted">（無）</p>';
+ return '<ul>'+list.map(e=>'<li>'+esc(e.text||e.messageKey||'')+(e.ruleId?' <span class="muted">['+esc(e.ruleId)+']</span>':'')+'</li>').join('')+'</ul>';}
+$('go').addEventListener('click',()=>{
+ $('err').textContent='';$('out').innerHTML='';
+ try{
+  if(typeof ZipingEngine==='undefined')throw new Error('引擎載入失敗，請檢查網絡後重新整理。');
+  const [y,m,d]=$('date').value.split('-').map(Number);
+  const [hh,mm]=$('time').value.split(':').map(Number);
+  if(!y||!m||!d||Number.isNaN(hh))throw new Error('請填寫出生日期與時間。');
+  const input={year:y,month:m,day:d,hour:hh,minute:mm||0,gender:$('gender').value,timeZone:$('tz').value};
+  if($('tst').value){const lon=Number($('lon').value);if(!Number.isFinite(lon))throw new Error('真太陽時校正需填出生地經度。');
+   input.longitude=lon;input.trueSolarTime=true;}
+  const a=ZipingEngine.analyze(input),c=a.chart;
+  const labels=['年柱','月柱','日柱','時柱'];
+  let h='<div class="card"><div class="big">'+esc(c.siZhu)+'</div>';
+  h+='<p class="muted" style="text-align:center">'+esc(c.time.lunarText||'')+' · 生肖 '+esc(c.zodiac)+' · 日主 '+esc(c.dayMaster.stem)+esc(c.dayMaster.element)+'</p>';
+  h+='<table><tr><th></th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr>';
+  const row=(name,f)=>'<tr><th>'+name+'</th>'+c.pillars.map(p=>'<td>'+esc(f(p))+'</td>').join('')+'</tr>';
+  h+=row('干支',p=>p.ganzhi)+row('十神',p=>p.tenGod)+row('藏干',p=>p.hidden.map(x=>x.stem).join(' '))+row('納音',p=>p.nayin)+row('長生',p=>p.changsheng)+row('空亡',p=>p.xunKong);
+  h+='</table>';
+  if(c.shensha&&c.shensha.length)h+='<h3>神煞</h3><p>'+c.shensha.map(s=>esc(s.name)).join('、')+'</p>';
+  h+='<h3>大運（'+(c.luck.direction==='forward'?'順行':'逆行')+'，'+esc(c.luck.startText||'')+'）</h3><p>'+
+     c.luck.cycles.map(x=>esc(x.ganzhi)+'（'+x.startAge+'歲起）').join('　')+'</p></div>';
+  h+='<div class="card"><h2>旺衰</h2><p>'+esc(a.strength.value)+' · '+esc(a.strength.band||'')+
+     (a.strength.score!=null?' · 分數 '+esc(a.strength.score):'')+'</p><h3>依據</h3>'+evList(a.strength.evidence)+
+     '<h3>反證</h3>'+evList(a.strength.counterEvidence)+'</div>';
+  const pat=a.patterns&&a.patterns.primary;
+  h+='<div class="card"><h2>格局</h2>'+(pat?'<p>'+esc(pat.name)+'（'+esc(pat.status||'')+'）</p>'+
+     (pat.rejectionReasons&&pat.rejectionReasons.length?'<p class="muted">'+pat.rejectionReasons.map(esc).join('；')+'</p>':''):'<p class="muted">（無）</p>')+'</div>';
+  const u=a.usefulGod&&a.usefulGod.summary;
+  h+='<div class="card"><h2>用神</h2>'+(u?'<p>用：'+esc((u.yong||[]).join('、')||'—')+'　喜：'+esc((u.xi||[]).join('、')||'—')+
+     '　忌：'+esc((u.ji||[]).join('、')||'—')+'　閒：'+esc((u.xian||[]).join('、')||'—')+'</p>'+
+     (u.conflicts&&u.conflicts.length?'<p class="muted">各法分歧：'+u.conflicts.map(x=>esc(x.element)).join('、')+'</p>':''):'<p class="muted">（無）</p>')+'</div>';
+  if(c.diagnostics&&c.diagnostics.length)h+='<div class="card"><h2>提示</h2><ul>'+
+     c.diagnostics.map(x=>'<li>'+esc(x.message)+'</li>').join('')+'</ul></div>';
+  $('out').innerHTML=h;
+ }catch(e){$('err').textContent=e.message||String(e);}
+});
+</script>
+</body>
+</html>
