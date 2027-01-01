@@ -1,0 +1,3 @@
+燭微命盤 — 本站部署說明
+原項目：https://github.com/xuanfu-web/dsh-metaphysics （MIT License，見 LICENSE 與 NOTICE）
+本站（brmz.cn）部署其單文件版 docs/index.html 及 PWA 外殼，代碼與原項目一致，版權歸原作者所有。
