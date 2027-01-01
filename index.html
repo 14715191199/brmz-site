@@ -117,7 +117,7 @@ btn.disabled=true;msg.textContent='發送中…';
 try{
 var r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('fbName').value,contact:document.getElementById('fbContact').value,content:c.value})});
 var d=await r.json();
-if(d.ok){msg.textContent='✅ 已送達，感謝反饋！';c.value='';setTimeout(function(){document.getElementById('fbModal').style.display='none';msg.textContent='';},1800);}
+if(d.ok){msg.textContent='🚀 訊息已傳達雲端，正以接近光速送達大玄的收件空間。感謝反饋！';c.value='';setTimeout(function(){document.getElementById('fbModal').style.display='none';msg.textContent='';},3500);}
 else msg.textContent='❌ '+(d.error||'發送失敗');
 }catch(e){msg.textContent='❌ 網絡錯誤，請稍後再試';}
 btn.disabled=false;
