@@ -1,4 +1,4 @@
-/* Dream World Service Worker：离线缓存全部静态资源 */
+/* Dream World Service Worker：離線緩存全部靜態資源 */
 const CACHE = 'dream-world-v1';
 const ASSETS = ['./', 'index.html', 'style.css', 'manifest.webmanifest',
   'icons/icon.svg', 'js/data.js', 'js/knowledge.js', 'js/app.js'];

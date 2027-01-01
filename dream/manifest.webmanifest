@@ -1,8 +1,8 @@
 {
-  "name": "Dream World · 梦境探索与清明梦训练",
+  "name": "Dream World · 夢境探索與清明夢訓練",
   "short_name": "Dream World",
-  "description": "梦境日记、清明梦训练、梦境探索与睡前暗示",
-  "lang": "zh-CN",
+  "description": "夢境日記、清明夢訓練、夢境探索與睡前暗示",
+  "lang": "zh-TW",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
