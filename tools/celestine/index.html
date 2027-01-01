@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>Celestine 占星引擎 · 本然明照 — brmz.cn</title>
+<meta name="description" content="本命盤 · 宮位 · 行星落座（CDN 即時計算）">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+body::before{content:"✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦";position:fixed;inset:12px auto auto 0;width:100%;text-align:center;color:rgba(232,200,122,.35);letter-spacing:2.2em;pointer-events:none}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0;backdrop-filter:blur(8px)}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--gold)}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.big{font-size:30px;color:var(--gold);font-family:"STKaiti","KaiTi",serif}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>Celestine 占星引擎</h1>
+<p class="sub">本命盤 · 宮位 · 行星落座（CDN 即時計算）</p>
+</header>
+<main>
+
+<section class="card">
+<div class="grid">
+<div><label>出生日期</label><input id="date" type="date" value="1990-06-15"></div>
+<div><label>出生時間</label><input id="time" type="time" value="14:30"></div>
+<div><label>時區（UTC 偏移小時，台灣 +8）</label><input id="tz" type="number" step="0.25" value="8"></div>
+<div><label>緯度</label><input id="lat" type="number" step="any" value="25.0330"></div>
+<div><label>經度</label><input id="lon" type="number" step="any" value="121.5654"></div>
+<div><label>宮位制</label><select id="houses"><option value="placidus">Placidus 普拉西度</option><option value="equal">Equal 等宮制</option><option value="whole-sign">Whole Sign 整宮制</option></select></div>
+</div>
+<button id="go">排本命盤</button>
+<p id="status" class="muted">引擎經 CDN 載入，計算全在本機瀏覽器完成，出生資料不外傳。</p>
+<div id="out"></div>
+</section>
+<section class="card"><h2>關於 Celestine</h2>
+<p class="muted">零依賴占星／天文引擎：本命盤、宮位、相位、行運與推運；星曆由太陽系數值積分推導，位置經 JPL Horizons 校驗。本頁只演示本命盤行星落座、上升與天頂，進階功能見原倉庫文件。</p></section>
+
+</main>
+<footer>
+<p>引擎：<a href="https://github.com/Anonyfox/celestine" target="_blank" rel="noopener">Anonyfox/celestine</a>（MIT License），經 esm.sh CDN 引用，保留原作者署名。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+
+<script type="module">
+const SIGNS={Aries:'牡羊座',Taurus:'金牛座',Gemini:'雙子座',Cancer:'巨蟹座',Leo:'獅子座',Virgo:'處女座',Libra:'天秤座',Scorpio:'天蠍座',Sagittarius:'射手座',Capricorn:'摩羯座',Aquarius:'水瓶座',Pisces:'雙魚座'};
+const BODIES={Sun:'太陽',Moon:'月亮',Mercury:'水星',Venus:'金星',Mars:'火星',Jupiter:'木星',Saturn:'土星',Uranus:'天王星',Neptune:'海王星',Pluto:'冥王星',Chiron:'凱龍星'};
+const $=id=>document.getElementById(id);
+async function load(){
+  try{return await import('https://esm.sh/celestine@0.10.0');}
+  catch(e){return await import('https://cdn.jsdelivr.net/npm/celestine@0.10.0/+esm');}
+}
+$('go').addEventListener('click',async()=>{
+  const st=$('status'),out=$('out');st.className='muted';st.textContent='載入引擎並計算中…';out.innerHTML='';
+  try{
+    const {calculateChart}=await load();
+    const [y,m,d]=$('date').value.split('-').map(Number);
+    const [hh,mm]=$('time').value.split(':').map(Number);
+    const chart=calculateChart({year:y,month:m,day:d,hour:hh,minute:mm,second:0,timezone:Number($('tz').value),latitude:Number($('lat').value),longitude:Number($('lon').value)},{houseSystem:$('houses').value});
+    const fmt=a=>a?((SIGNS[a.signName]||a.signName||'')+' '+(a.formatted||'')):'—';
+    let html='<p><span class="tag">上升 ASC：'+fmt(chart.angles.ascendant)+'</span> <span class="tag">天頂 MC：'+fmt(chart.angles.midheaven)+'</span></p>';
+    html+='<table><thead><tr><th>星體</th><th>星座</th><th>度數</th><th>逆行</th></tr></thead><tbody>';
+    for(const p of chart.planets){
+      html+='<tr><td>'+(BODIES[p.name]||p.name)+'</td><td>'+(SIGNS[p.signName]||p.signName)+'</td><td>'+p.degree+'°'+String(p.minute).padStart(2,'0')+'′</td><td>'+(p.isRetrograde?'℞ 逆行':'—')+'</td></tr>';
+    }
+    html+='</tbody></table>';
+    if(chart.houses&&chart.houses.cusps){
+      html+='<h3>宮頭</h3><p>'+chart.houses.cusps.map(c=>'<span class="tag">第'+c.house+'宮 '+(SIGNS[c.signName]||'')+' '+(c.formatted||'')+'</span>').join(' ')+'</p>';
+    }
+    if(chart.warnings&&chart.warnings.length)html+='<p class="muted">提示：'+chart.warnings.join('；')+'</p>';
+    out.innerHTML=html;st.textContent='排盤完成。';
+  }catch(e){st.className='err';st.textContent='計算失敗：'+e.message+'（請確認日期、經緯度與網路）';}
+});
+</script>
+
+</body>
+</html>

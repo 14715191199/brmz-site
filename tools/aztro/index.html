@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>aztro 星座運勢 · 本然明照 — brmz.cn</title>
+<meta name="description" content="十二星座每日運勢 · 官方 API 演示">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+body::before{content:"✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦";position:fixed;inset:12px auto auto 0;width:100%;text-align:center;color:rgba(232,200,122,.35);letter-spacing:2.2em;pointer-events:none}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0;backdrop-filter:blur(8px)}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--gold)}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.big{font-size:30px;color:var(--gold);font-family:"STKaiti","KaiTi",serif}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>aztro 星座運勢</h1>
+<p class="sub">十二星座每日運勢 · 官方 API 演示</p>
+</header>
+<main>
+
+<section class="card">
+<div class="grid">
+<div><label>星座</label><select id="sign"><option value="aries">牡羊座（3/21–4/19）</option><option value="taurus">金牛座（4/20–5/20）</option><option value="gemini">雙子座（5/21–6/21）</option><option value="cancer">巨蟹座（6/22–7/22）</option><option value="leo">獅子座（7/23–8/22）</option><option value="virgo">處女座（8/23–9/22）</option><option value="libra">天秤座（9/23–10/23）</option><option value="scorpio">天蠍座（10/24–11/22）</option><option value="sagittarius">射手座（11/23–12/21）</option><option value="capricorn">摩羯座（12/22–1/19）</option><option value="aquarius">水瓶座（1/20–2/18）</option><option value="pisces">雙魚座（2/19–3/20）</option></select></div>
+<div><label>日期</label><select id="day"><option value="yesterday">昨日</option><option value="today" selected>今日</option><option value="tomorrow">明日</option></select></div>
+</div>
+<button id="go">查詢運勢</button>
+<p id="status" class="muted">即時呼叫 aztro 官方公開 API（免金鑰），回傳英文運勢原文。</p>
+<div id="out"></div>
+</section>
+<section class="card"><h2>數據來源說明</h2>
+<p class="muted">aztro 倉庫本身不含靜態運勢數據：其服務即時向第三方占星站抓取後回傳 JSON，因此本頁不另存、不轉載運勢文本，只做官方 API 的查詢演示；若官方服務或其上游站點停擺，本頁會如實顯示失敗。代碼授權 Apache-2.0（見同目錄 LICENSE）。</p></section>
+
+</main>
+<footer>
+<p>API：<a href="https://github.com/sameerkumar18/aztro" target="_blank" rel="noopener">sameerkumar18/aztro</a>（Apache License 2.0，見同目錄 LICENSE），保留原作者署名。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('go').addEventListener('click',async()=>{
+  const st=$('status'),out=$('out');st.className='muted';st.textContent='查詢中…';out.innerHTML='';
+  try{
+    const res=await fetch('https://aztro.sameerkumar.website/?sign='+$('sign').value+'&day='+$('day').value,{method:'POST'});
+    if(!res.ok)throw new Error('API 回應 '+res.status);
+    const d=await res.json();
+    out.innerHTML='<p><span class="tag">日期：'+esc(d.current_date)+'</span> <span class="tag">相容星座：'+esc(d.compatibility)+'</span> <span class="tag">心情：'+esc(d.mood)+'</span> <span class="tag">幸運色：'+esc(d.color)+'</span> <span class="tag">幸運數字：'+esc(d.lucky_number)+'</span> <span class="tag">幸運時間：'+esc(d.lucky_time)+'</span></p><p>'+esc(d.description)+'</p>';
+    st.textContent='查詢完成（英文原文）。';
+  }catch(e){st.className='err';st.textContent='查詢失敗：'+e.message+'。aztro 官方服務或其上游數據站可能暫時不可用，請稍後再試。';}
+});
+</script>
+
+</body>
+</html>

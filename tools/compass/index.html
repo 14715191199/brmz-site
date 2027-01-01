@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>風水羅盤 · 本然明照 — brmz.cn</title>
+<meta name="description" content="FengShuiCompass 組件演示 · 手機羅盤／手動角度">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+body::before{content:"✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦";position:fixed;inset:12px auto auto 0;width:100%;text-align:center;color:rgba(232,200,122,.35);letter-spacing:2.2em;pointer-events:none}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0;backdrop-filter:blur(8px)}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--gold)}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.big{font-size:30px;color:var(--gold);font-family:"STKaiti","KaiTi",serif}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>風水羅盤</h1>
+<p class="sub">FengShuiCompass 組件演示 · 手機羅盤／手動角度</p>
+</header>
+<main>
+
+<section class="card" style="text-align:center">
+<p class="big" id="readout">方位 0° · 正北 · 子山</p>
+<div id="dialWrap" style="position:relative;display:inline-block;max-width:100%">
+<div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);color:#ff6b6b;font-size:22px;z-index:2">▼</div>
+<div id="app"></div>
+</div>
+<p id="status" class="muted">羅盤組件經 CDN 載入中…</p>
+<div class="grid" style="text-align:left">
+<div><label>手動角度（面向方位，0°=正北，順時針）</label><input id="heading" type="range" min="0" max="359" value="0"></div>
+<div><label>或直接輸入度數</label><input id="headingNum" type="number" min="0" max="359" value="0"></div>
+</div>
+<button id="sensor">啟用手機羅盤感測器</button>
+<p class="muted">手機需允許方位感測權限，並遠離磁鐵、金屬與電器干擾；桌面瀏覽器請用手動角度。紅色指標為面向方位，盤面隨之轉動對齊北向。</p>
+</section>
+<section class="card"><h2>讀盤說明</h2>
+<p class="muted">外圈八方、後天八卦、二十四山、十二地支。量測坐向時站在屋心面向門口讀面向方位，再查二十四山定山向；本頁為演示工具，正式堪輿請配合實地磁偏角校正。</p></section>
+
+</main>
+<footer>
+<p>組件：<a href="https://github.com/0x7A7A6572/FengShuiCompass" target="_blank" rel="noopener">0x7A7A6572/FengShuiCompass</a>（MIT License，作者 zzerx），經 CDN 引用 Vue 3 組件，保留原作者署名。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+
+<script type="importmap">{"imports":{"vue":"https://esm.sh/vue@3.5.13"}}</script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const MOUNTAINS=['子','癸','丑','艮','寅','甲','卯','乙','辰','巽','巳','丙','午','丁','未','坤','申','庚','酉','辛','戌','乾','亥','壬'];
+const DIRS=['正北','東北','正東','東南','正南','西南','正西','西北'];
+let setHeadingUI=null;
+function readout(h){
+  h=((h%360)+360)%360;
+  const m=MOUNTAINS[Math.floor((h+7.5)/15)%24];
+  const d=DIRS[Math.round(h/45)%8];
+  $('readout').textContent='方位 '+Math.round(h)+'° · '+d+' · '+m+'山';
+  $('heading').value=Math.round(h);$('headingNum').value=Math.round(h);
+  if(setHeadingUI)setHeadingUI(h);
+  return h;
+}
+$('heading').addEventListener('input',e=>readout(Number(e.target.value)));
+$('headingNum').addEventListener('change',e=>readout(Number(e.target.value)));
+$('sensor').addEventListener('click',async()=>{
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=='granted'){$('status').textContent='未取得方位感測權限，請改用手動角度。';return;}
+    }
+    window.addEventListener('deviceorientationabsolute',onOrient,true);
+    window.addEventListener('deviceorientation',onOrient,true);
+    $('status').textContent='感測器已啟用，請平放手機並緩慢轉動校準。';
+  }catch(e){$('status').textContent='感測器啟用失敗：'+e.message;}
+});
+function onOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
+  else if(e.alpha!==null&&e.alpha!==undefined)h=360-e.alpha;
+  if(h!==null)readout(h);
+}
+(async()=>{
+  try{
+    const Vue=await import('vue');
+    let lib;
+    try{lib=await import('https://esm.sh/feng-shui-compass@2.2.0?external=vue');}
+    catch(e){lib=await import('https://cdn.jsdelivr.net/npm/feng-shui-compass@2.2.0/dist/feng-shui-compass.es.js');}
+    const size=Math.min(560,Math.floor(window.innerWidth*0.88));
+    const heading=Vue.ref(0);
+    setHeadingUI=h=>{heading.value=h;};
+    const config=Vue.computed(()=>({
+      rotate:-heading.value,
+      compassSize:{width:size,height:size},
+      latticeFill:[],
+      line:{borderColor:'#e8c87a',scaleColor:'#8f8ac0',scaleHighlightColor:'#e8c87a'},
+      isShowTianxinCross:true,tianxinCrossColor:'#ff6b6b',
+      data:[
+        {name:'八方',startAngle:0,textColor:'#e8c87a',vertical:false,data:['北','東北','東','東南','南','西南','西','西北']},
+        {name:'後天八卦',startAngle:0,textColor:'#ece8fb',vertical:false,data:['坎','艮','震','巽','離','坤','兌','乾']},
+        {name:'二十四山',startAngle:0,textColor:'#f2d894',vertical:false,data:MOUNTAINS},
+        {name:'十二地支',startAngle:0,textColor:'#a9a3cc',vertical:false,data:['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']}
+      ]
+    }));
+    const App={setup(){return ()=>Vue.h(lib.FengShuiCompassSvg,{config:config.value});}};
+    Vue.createApp(App).mount('#app');
+    $('status').textContent='羅盤組件載入完成，可拖動角度或啟用手機感測器。';
+    readout(0);
+  }catch(e){
+    $('status').className='err';
+    $('status').textContent='羅盤組件 CDN 載入失敗：'+e.message+'；上方方位讀數與手動角度仍可使用。';
+  }
+})();
+</script>
+
+</body>
+</html>

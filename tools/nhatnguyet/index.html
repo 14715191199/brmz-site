@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>nhatnguyet 紫微八字 · 本然明照 — brmz.cn</title>
+<meta name="description" content="紫微斗數十二宮 · 八字四柱（MIT 排盤代碼）">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+body::before{content:"✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦";position:fixed;inset:12px auto auto 0;width:100%;text-align:center;color:rgba(232,200,122,.35);letter-spacing:2.2em;pointer-events:none}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0;backdrop-filter:blur(8px)}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--gold)}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.big{font-size:30px;color:var(--gold);font-family:"STKaiti","KaiTi",serif}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>nhatnguyet 紫微八字</h1>
+<p class="sub">紫微斗數十二宮 · 八字四柱（MIT 排盤代碼）</p>
+</header>
+<main>
+
+<section class="card">
+<div class="grid">
+<div><label>出生日期（西曆）</label><input id="date" type="date" value="1990-09-19"></div>
+<div><label>出生時間</label><input id="time" type="time" value="20:00"></div>
+<div><label>性別</label><select id="gender"><option value="male">男</option><option value="female">女</option></select></div>
+<div><label>農曆曆法地區（紫微）</label><select id="country"><option value="TW">台灣 TW</option><option value="CN">中國 CN</option><option value="HK">香港 HK</option><option value="VN">越南 VN</option><option value="SG">新加坡 SG</option><option value="MY">馬來西亞 MY</option></select></div>
+</div>
+<button id="go">紫微＋八字排盤</button>
+<p id="status" class="muted">排盤引擎經 CDN 載入，計算全在本機瀏覽器完成。</p>
+<div id="ziwei"></div>
+<div id="bazi"></div>
+</section>
+<section class="card"><h2>授權說明</h2>
+<p class="muted">本頁只使用原庫 MIT 授權的排盤代碼，顯示宮位、星曜與四柱等排盤結構；不收錄、不轉載原站 CC BY-NC 4.0 的論斷／解讀文本。星曜與宮位名稱依原庫中文輸出。八字以輸入的鐘面時間排盤（原庫以越南時間為準），跨時區出生者請自行斟酌。</p></section>
+
+</main>
+<footer>
+<p>引擎：<a href="https://github.com/Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology" target="_blank" rel="noopener">Nhat-Nguyet/nhatnguyet</a>（代碼 MIT License），經 esm.sh CDN 引用；解讀文本為 CC BY-NC 4.0，本頁未使用。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('go').addEventListener('click',async()=>{
+  const st=$('status');st.className='muted';st.textContent='載入引擎並排盤中…';$('ziwei').innerHTML='';$('bazi').innerHTML='';
+  const input={date:$('date').value,time:$('time').value,gender:$('gender').value,lang:'zh'};
+  try{
+    const zw=await import('https://esm.sh/@nhatnguyet/ziwei@0.4.0');
+    const chart=zw.castZiWei({...input,country:$('country').value});
+    let html='<h2>紫微斗數命盤</h2><p><span class="tag">五行局：'+esc(chart.bureau&&chart.bureau.name)+'</span> <span class="tag">年柱：'+esc(chart.yearPillar)+'</span> <span class="tag">農曆：'+esc(chart.lunar.year)+'-'+esc(chart.lunar.month)+'-'+esc(chart.lunar.day)+(chart.lunar.leap?'（閏月）':'')+'</span></p>';
+    html+='<table><thead><tr><th>宮位</th><th>干支</th><th>星曜</th></tr></thead><tbody>';
+    for(const p of chart.palaces){
+      const stars=(p.stars||[]).map(s=>esc(s.name)+(s.brightness?'（'+esc(s.brightness)+'）':'')+(s.transformation?'·'+esc(s.transformation):'')).join('、');
+      html+='<tr><td>'+esc(p.name)+(p.isLife?' ★命宮':'')+(p.isBody?' ☆身宮':'')+'</td><td>'+esc(p.stemBranch)+'</td><td>'+stars+'</td></tr>';
+    }
+    html+='</tbody></table>';
+    $('ziwei').innerHTML=html;
+  }catch(e){$('ziwei').innerHTML='<p class="err">紫微排盤失敗：'+esc(e.message)+'</p>';}
+  try{
+    const bz=await import('https://esm.sh/@nhatnguyet/bazi@0.4.0');
+    const chart=bz.castBaZi(input);
+    const labels={year:'年柱',month:'月柱',day:'日柱',hour:'時柱'};
+    let html='<h2>八字四柱</h2><p><span class="tag">日主：'+esc(chart.dayMaster.stem)+'（'+esc(chart.dayMaster.element)+'）</span> <span class="tag">節氣：'+esc(chart.solarTerm)+'</span></p>';
+    html+='<table><thead><tr><th>柱</th><th>干支</th><th>納音</th></tr></thead><tbody>';
+    for(const k of ['year','month','day','hour']){
+      const p=chart.pillars[k];
+      html+='<tr><td>'+labels[k]+'</td><td class="big">'+(p?esc(p.label):'—')+'</td><td>'+(p?esc(p.naYin):'—')+'</td></tr>';
+    }
+    html+='</tbody></table>';
+    if(chart.luck&&chart.luck.pillars){
+      html+='<h3>大運</h3><p>'+chart.luck.pillars.map(p=>'<span class="tag">'+esc(p.label||((p.stem||'')+(p.branch||'')))+'</span>').join(' ')+'</p>';
+    }
+    $('bazi').innerHTML=html;
+    st.textContent='排盤完成。';
+  }catch(e){$('bazi').innerHTML='<p class="err">八字排盤失敗：'+esc(e.message)+'</p>';st.textContent='';}
+});
+</script>
+
+</body>
+</html>

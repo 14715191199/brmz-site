@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>周公解夢 · 本然明照 — brmz.cn</title>
+<meta name="description" content="通行本原文檢索 · 27 章條目搜尋">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+body::before{content:"✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦";position:fixed;inset:12px auto auto 0;width:100%;text-align:center;color:rgba(232,200,122,.35);letter-spacing:2.2em;pointer-events:none}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0;backdrop-filter:blur(8px)}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--gold)}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.big{font-size:30px;color:var(--gold);font-family:"STKaiti","KaiTi",serif}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>周公解夢</h1>
+<p class="sub">通行本原文檢索 · 27 章條目搜尋</p>
+</header>
+<main>
+
+<section class="card">
+<label>輸入夢中意象關鍵詞（例如：蛇、掉牙、飛、水、棺）</label>
+<input id="q" type="search" placeholder="搜尋 988 條原文…">
+<button id="go">查解夢原文</button>
+<p id="status" class="muted">共 27 章、988 條通行本原文；未輸入時顯示熱門意象。</p>
+<div id="out"></div>
+</section>
+<section class="card"><h2>關於此本</h2>
+<p class="muted">通行本《周公解夢》托名周公旦，實為後世（一般認為明清時期）民間編輯的七言條目式夢書，與敦煌唐寫本《新集周公解夢書》不是同一本。原文異體字照錄；古人判語反映古代生活與價值觀，請以文化史角度閱讀，勿作吉凶斷言。</p></section>
+
+</main>
+<footer>
+<p>原文整理：<a href="https://github.com/kkkkkkkaro-cyber/Book-of-Dreams" target="_blank" rel="noopener">kkkkkkkaro-cyber/Book-of-Dreams</a>（整理 MIT License，見同目錄 LICENSE）；《周公解夢》原文屬公有領域，出處維基文庫。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function search(q){
+  q=q.trim();
+  const out=$('out');
+  if(!q){out.innerHTML='';$('status').textContent='請輸入關鍵詞，或點下方熱門意象。';return;}
+  let hits=[];
+  for(const ch of window.DREAM_CHAPTERS)for(const e of ch.entries)if(e.includes(q))hits.push([ch.title,e]);
+  $('status').textContent=hits.length?('找到 '+hits.length+' 條含「'+q+'」的原文：'):('通行本未收含「'+q+'」的條目，可換個意象詞試試（如 蛇、水、飛、牙）。');
+  out.innerHTML=hits.slice(0,120).map(h=>'<p><span class="tag">'+h[0]+'</span> '+h[1]+'</p>').join('')+(hits.length>120?'<p class="muted">僅顯示前 120 條，請縮小關鍵詞。</p>':'');
+}
+$('go').addEventListener('click',()=>search($('q').value));
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search($('q').value);});
+const hot=['蛇','牙','飛','水','棺','哭','婚','鬼','龍','血'];
+const bar=document.createElement('p');
+bar.innerHTML=hot.map(h=>'<button class="ghost" style="margin:4px;padding:6px 16px" data-h="'+h+'">夢'+h+'</button>').join('');
+$('status').after(bar);
+bar.addEventListener('click',e=>{const h=e.target.dataset&&e.target.dataset.h;if(h){$('q').value=h;search(h);}});
+</script>
+
+</body>
+</html>

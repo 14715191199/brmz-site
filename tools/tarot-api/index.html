@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>Tarot API 塔羅抽牌 · 本然明照 — brmz.cn</title>
+<meta name="description" content="78 張牌義數據 · 靜態抽牌（正逆位）">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+body::before{content:"✦ · ✧ · ✦ · ✧ · ✦ · ✧ · ✦";position:fixed;inset:12px auto auto 0;width:100%;text-align:center;color:rgba(232,200,122,.35);letter-spacing:2.2em;pointer-events:none}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0;backdrop-filter:blur(8px)}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--gold)}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.big{font-size:30px;color:var(--gold);font-family:"STKaiti","KaiTi",serif}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>Tarot API 塔羅抽牌</h1>
+<p class="sub">78 張牌義數據 · 靜態抽牌（正逆位）</p>
+</header>
+<main>
+
+<section class="card" style="text-align:center">
+<p class="muted">心中默念一個問題，抽一張牌；或抽三張看過去・現在・未來。</p>
+<button id="one">抽一張</button>
+<button id="three" class="ghost">抽三張</button>
+<div id="out" style="text-align:left"></div>
+</section>
+<section class="card"><h2>關於數據</h2>
+<p class="muted">78 張牌的正逆位牌義關鍵詞抽自 tarot-api 的 tarot.json，原文為英文，本頁保留原文並加上繁體牌名對照；牌義僅供參考，解讀請結合自身處境。</p></section>
+
+</main>
+<footer>
+<p>牌義數據：<a href="https://github.com/LindseyB/tarot-api" target="_blank" rel="noopener">LindseyB/tarot-api</a>（MIT License，見同目錄 LICENSE），保留原作者署名。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const MAJOR=['愚者','魔術師','女祭司','皇后','皇帝','教皇','戀人','戰車','力量','隱者','命運之輪','正義','倒吊人','死神','節制','惡魔','高塔','星星','月亮','太陽','審判','世界'];
+const SUIT={major:'大阿爾克那',wands:'權杖',cups:'聖杯',swords:'寶劍',pentacles:'錢幣',coins:'錢幣'};
+const RANK={1:'王牌',2:'二',3:'三',4:'四',5:'五',6:'六',7:'七',8:'八',9:'九',10:'十',page:'侍從',knight:'騎士',queen:'王后',king:'國王'};
+const ELEM={fire:'火',water:'水',air:'風',earth:'土'};
+function zhName(c){return c.suit==='major'?MAJOR[c.rank]:(SUIT[c.suit]+RANK[c.rank]);}
+function draw(n){
+  const deck=[...window.TAROT_CARDS];
+  const picked=[];
+  for(let i=0;i<n;i++){picked.push(deck.splice(Math.floor(Math.random()*deck.length),1)[0]);}
+  const pos=n===3?['過去','現在','未來']:['本張'];
+  document.getElementById('out').innerHTML=picked.map((c,i)=>{
+    const rev=Math.random()<0.5;
+    const meanings=(rev?c.meanings.reversed:c.meanings.upright).join(' · ');
+    return '<div class="card"><span class="tag">'+pos[i]+'</span> <span class="tag">'+SUIT[c.suit]+'</span>'+(c.element?' <span class="tag">'+ELEM[c.element]+'元素</span>':'')+
+    '<p class="big">'+zhName(c)+' '+(rev?'（逆位）':'（正位）')+'</p><p class="muted">'+c.name+'</p><p>'+meanings+'</p></div>';
+  }).join('');
+}
+document.getElementById('one').addEventListener('click',()=>draw(1));
+document.getElementById('three').addEventListener('click',()=>draw(3));
+</script>
+
+</body>
+</html>
