@@ -1,0 +1,6 @@
+天衍 DESTINY — 本站部署說明
+原項目：https://github.com/Amres-1696/Divination （MIT License，見 LICENSE）
+本站（brmz.cn）部署調整：
+- 移除原站訪問統計腳本 js/track.js（僅在原作者域名啟用）與原站備案頁腳
+- 字體/貼圖/音效等二進制資源經 jsDelivr CDN 載入原倉庫文件
+- 其餘代碼與原項目一致，版權歸原作者所有

@@ -1,0 +1,3 @@
+yaogua — 本站部署說明
+原項目：https://github.com/Skywalkerhm/yaogua （MIT License，見 LICENSE）
+本站（brmz.cn）僅部署靜態文件，代碼與原項目一致，版權歸原作者所有。
