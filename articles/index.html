@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>AI玄學論壇 · 本然明照 — brmz.cn</title>
+<meta name="description" content="AI與靈性、玄學結合的文章：AI排盤、AI塔羅、AI開發靈性APP、AI與清明夢、AI國學與工具倫理。">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.post{display:none;max-width:760px;margin:0 auto}
+.post.open{display:block}
+.post h2{font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:30px;letter-spacing:.06em;margin:10px 0 6px}
+.post .meta{color:var(--muted);font-size:14px;margin-bottom:18px}
+.post p{margin:0 0 16px;color:#ddd8f2}
+.back{display:inline-block;margin:18px 0;color:var(--gold);text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<header id="topbar">
+  <a class="brand" href="../"><span class="brand-seal">明</span><span>本然明照<small>brmz.cn</small></span></a>
+  <nav><a href="../">首頁</a><a href="../github/">開源精品庫</a><a href="../guestbook/">留言板</a></nav>
+</header>
+<main>
+<div id="list">
+<section>
+<h2 class="sec">🤖 AI玄學論壇 <small>AI × 靈性 × 玄學</small></h2>
+<p class="muted" style="margin-bottom:20px">當人工智能遇上千年玄學，會發生什麼？這裏談 AI 排盤的原理、AI 塔羅的邊界、如何用 AI 開發靈性 APP、AI 與清明夢、AI 讀國學，以及工具背後的倫理。點擊文章即可閱讀。</p>
+<div class="grid" id="cards"></div>
+</section>
+</div>
+<div id="reader"></div>
+</main>
+<footer>© 2027 本然明照 · 大玄 · brmz.cn<br>
+<span class="muted">內容為傳統文化與娛樂參考，不構成任何決策建議。</span></footer>
+<script>
+const POSTS=[
+{id:"ai-paipan",icon:"☯️",title:"AI排盤的原理：算法能算命嗎？",sum:"排盤是曆法與規則的計算，解盤才是經驗的藝術。分清這兩步，就看懂了 AI 命理工具。",body:[
+"很多人第一次用 AI 排盤會驚訝：輸入出生時間，幾秒鐘四柱、十神、大運全出來了，好像機器真的「會算命」。其實排盤這一步，本質是曆法計算。八字排盤要把公曆時間換算成干支紀年、紀月、紀日、紀時，中間涉及節氣交接、真太陽時、子時換日等規則。這些規則是確定的、可編程的，計算機做起來比人手翻萬年曆快得多，也準得多。紫微斗數的安星、奇門遁甲的佈局、六爻的納甲裝卦，同理都是規則系統。",
+"真正的難點在第二步：解盤。同一個八字，格局高低、用神取捨、大運應期，不同流派說法不同，靠的是命理師多年經驗與對命主處境的理解。AI 在這裏做的是模式匹配：它讀過大量命例與斷語，根據盤面特徵生成一段看似合理的解讀。好處是快、全面、能把冷門知識點都列出來；風險是它會一本正經地編造——把不存在的格局說得頭頭是道，或者給出互相矛盾的結論。",
+"所以正確的用法是：讓 AI 做排盤與資料整理，人來做判斷與取捨。排盤交給算法，準確無誤；解讀當作參考清單，逐條核對；涉及人生重大決定，更不能只聽一段生成文字。算法能算「盤」，算不了「命」——命是人走出來的。這也是本站所有工具的定位：傳統文化與娛樂參考，幫你認識自己，而不是替你做決定。"]},
+{id:"ai-tarot",icon:"🃏",title:"AI塔羅解讀：準，還是不準？",sum:"塔羅的「準」一半來自牌義，一半來自提問者自己的投射。AI 擅長前者，後者要靠你自己。",body:[
+"塔羅解讀為什麼常常覺得準？心理學上有個解釋叫巴納姆效應：人們容易把籠統的描述對號入座。但這不是全部。78 張牌的圖像與牌義本身是一套成熟的象徵系統，戀人、塔、星星，每張牌都濃縮了一種人生處境。抽牌的隨機性，恰好打破了我們思考問題時的慣性角度，逼我們從一個新視角看同一件事。",
+"AI 解塔羅的優勢很明顯：牌義記得全，正逆位、牌陣位置、元素生剋信手拈來，還能結合你的問題組織語言。它的短板也很明顯：它不知道你的真實處境，只能根據你輸入的幾句話發揮；它傾向於給出圓滑、好聽、不冒犯的解讀；它也沒有「直覺」——老練的塔羅師看牌時那種一閃而過的聯想，來自對人與生活的理解，不是詞彙的組合。",
+"用 AI 塔羅的訣竅是把問題問具體。不要問「我今年運勢如何」，要問「我和合夥人下個月談股權，該注意什麼」。問題越具體，牌面與解讀的對應越清晰，你自己的判斷也越容易被觸發。記住：牌是鏡子，不是判決書。AI 幫你把鏡子擦亮，照見什麼、如何行動，仍然是你的事。"]},
+{id:"ai-app",icon:"📱",title:"用AI開發靈性APP：普通人入門指南",sum:"不會寫代碼也能做工具。從一個小功能開始：排盤、抽牌、夢境日記，邊做邊學。",body:[
+"過去做一個靈性 APP，要會前端、後端、數據庫，還要買服務器。現在門檻低了很多：靜態網頁可以免費託管，數據可以存在用戶瀏覽器本地，複雜的曆法與排盤算法都有開源庫可以直接引用。一個人、一台電腦、一個想法，就能把工具放到全世界面前。本站的夢境探索工具和開源精品庫，就是這樣一步步搭起來的。",
+"入門的關鍵是從小處著手。不要一上來就想做「全能命理平台」，先做一個功能：比如梅花易數報數起卦，或者每日一張塔羅牌。把輸入、計算、展示三件事跑通，發佈出去給真人用，收集反饋，再加下一個功能。AI 在這個過程裏是很好的助手：幫你查算法、寫代碼、改 bug、潤色文案。但產品想做什麼、為誰做、邊界在哪裏，必須你自己想清楚。",
+"還要守住幾條底線。第一，尊重開源許可證，用別人的代碼保留署名。第二，不做恐嚇式營銷，不承諾改命、不販賣焦慮。第三，保護用戶隱私，生辰、夢境這類敏感數據能存本地就不要上傳。靈性工具的價值不在玄乎，而在幫人安靜下來、看清自己。工具越簡單真誠，越能走得長遠。"]},
+{id:"ai-lucid",icon:"🌙",title:"AI與清明夢：科技能幫你做清醒的夢嗎？",sum:"夢境日記、現實檢驗、睡前暗示——AI 能幫你堅持記錄與發現規律，清醒還得靠自己練。",body:[
+"清明夢是人在夢中知道自己在做夢、甚至能控制夢境的狀態。訓練的核心方法幾十年沒變：堅持寫夢境日記提高回憶率，白天做現實檢驗養成質疑習慣，睡前給自己下暗示。難的不是方法，是堅持——大多數人寫兩週日記就放棄了，夢也隨之變得模糊。",
+"AI 在這裏能幫上忙的，是降低堅持的成本。語音轉文字讓你半夜醒來不用開燈打字，說完繼續睡；自動標籤能幫你發現反覆出現的人物、地點與情緒，這些正是夢中覺察的線索；定時提醒與睡前引導語，把現實檢驗變成日常習慣。本站的 Dream World 就是按這個思路做的：日記、訓練、暗示、統計，數據只存在你自己的設備裏。",
+"但要清醒認識邊界：目前沒有任何科技能「保證」你做清明夢，宣稱一鍵入夢的產品大多是噱頭。夢是大腦自己的劇場，AI 最多是場邊的記錄員與教練。真正讓你在夢中醒來的，是日復一日的覺察練習。這件事急不得，也正因為急不得，它才值得練——清醒做夢的能力，和清醒生活的能力，本是同一種能力。"]},
+{id:"ai-guoxue",icon:"📚",title:"AI讀國學：古籍遇上大模型",sum:"《道德經》《周易》人人可問，但 AI 的解釋要核對原文。把 AI 當書童，不當老師。",body:[
+"過去讀國學，門檻在文言文。一句「道可道，非常道」，注家幾十種說法，初學者無從下手。現在把原文丟給 AI，逐字翻譯、白話講解、歷代注疏對比，幾秒鐘就有一份像樣的讀書筆記。對於想親近古籍的人，這是前所未有的方便：隨時提問，不怕問題太基礎，還能讓它用生活例子打比方。",
+"方便的代價是容易被誤導。AI 會把不同注家的觀點混在一起，會編造不存在的典故，偶爾還會把後人的話安到古人頭上。國學的妙處恰恰在原文的留白與歧義，一個過於流暢的解釋，可能把最重要的東西抹平了。正確的姿勢是：AI 講解作引子，原文必須親自讀；重要章句查紙質注本；遇到分歧，多看幾家說法，不要只信一家——包括 AI 這一家。",
+"本站的態度是：工具幫忙，功夫在人。AI 可以做書童，幫你查字、理脈絡、整理筆記；但讀《道德經》時心裏那一下觸動，讀《周易》時對自己處境的照見，是任何模型給不了的。國學不是知識點的集合，而是古人留下的生活方式。慢慢讀，慢慢用，急不來。"]},
+{id:"ai-ethics",icon:"⚖️",title:"AI玄學工具的倫理邊界",sum:"不恐嚇、不承諾、不販賣焦慮。做工具的人先守住邊界，用工具的人才安心。",body:[
+"玄學工具天生容易踩線。用戶帶著焦慮來問感情、財運、健康，如果工具順勢恐嚇——「你今年有大災，付費可化解」——那就從文化娛樂變成了收割焦慮。這條線在傳統行業裏靠從業者自律，在 AI 時代要靠產品設計：解讀文案怎麼寫、付費點設在哪裏、什麼話絕對不說，都要在上線前定好。",
+"本站給自己定的邊界很簡單。第一，所有內容標明傳統文化與娛樂參考，不承諾改命，不構成醫療、投資或法律建議。第二，不做恐嚇式話術，不用「血光之災」「破財」嚇人付費。第三，尊重開源作者，用的代碼保留署名與許可證。第四，保護隱私，生辰夢境等數據盡量本地存儲。這些不是口號，而是寫進頁面與代碼裏的實際選擇。",
+"對用戶也有一句話：工具給的是視角，不是答案。排盤再準、牌再靈，最後做決定的還是你自己。把玄學當作認識自己的鏡子、安頓情緒的方法，它就是有益的；把它當作逃避選擇的藉口，再準的工具也會害人。AI 讓玄學工具變得便宜易得，這是好事，前提是做工具和用工具的人，都守住分寸。"]}
+];
+const cards=document.getElementById('cards'),reader=document.getElementById('reader'),list=document.getElementById('list');
+cards.innerHTML=POSTS.map(p=>`<a class="card article" href="#${p.id}"><span class="big">${p.icon}</span><h3>${p.title}</h3><p>${p.sum}</p><span class="tag on">閱讀全文 →</span></a>`).join('');
+function render(){
+ const id=location.hash.replace('#','');
+ const p=POSTS.find(x=>x.id===id);
+ if(!p){list.style.display='';reader.innerHTML='';window.scrollTo(0,0);return;}
+ list.style.display='none';
+ const i=POSTS.indexOf(p),prev=POSTS[i-1],next=POSTS[i+1];
+ reader.innerHTML=`<section class="post open"><a class="back" href="#">← 返回論壇</a><h2>${p.icon} ${p.title}</h2><p class="meta">大玄 · AI玄學論壇 · 本然明照 brmz.cn</p>${p.body.map(t=>`<p>${t}</p>`).join('')}<p class="muted">— 全文完 —</p><div class="row">${prev?`<a class="btn ghost" href="#${prev.id}">← 上一篇</a>`:''}${next?`<a class="btn ghost" href="#${next.id}">下一篇 →</a>`:''}</div></section>`;
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',render);render();
+</script>
+<script src="../main.js"></script>
+</body>
+</html>
