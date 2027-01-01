@@ -9,19 +9,54 @@
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 <style>
-.filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 22px}
-.filters button{cursor:pointer;font-family:inherit;font-size:15px;padding:8px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text)}
-.filters button:hover{border-color:var(--gold)}
-.filters button.active{background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;border-color:var(--gold)}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.meta .tag{margin-top:0}
-.repo{display:inline-block;margin-top:14px;word-break:break-all}
-.open{display:inline-block;margin-top:14px;margin-right:14px;font-weight:700;color:var(--gold)}
-.count{text-align:center;color:var(--muted);margin-bottom:16px}
-.card[hidden]{display:none}
-.bigcat{cursor:pointer;text-align:left;font-family:inherit;color:var(--text);width:100%}
-.bigcat:hover{border-color:var(--gold)}
-.subchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+/* APP mode */
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+main{max-width:860px;padding:0 14px 30px}
+#topbar{flex-direction:column;align-items:stretch;gap:10px;padding:10px 14px calc(10px);background:rgba(11,16,38,.92)}
+.appbar{display:flex;align-items:center;gap:10px}
+.app-back{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--gold);text-decoration:none;font-size:22px;flex:none}
+.app-title{flex:1;min-width:0}
+.app-title b{display:block;font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:19px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-title small{color:var(--muted);font-size:11px;letter-spacing:.18em}
+.app-search-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--gold);font-size:17px;cursor:pointer;flex:none}
+.app-searchbar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.app-searchbar span{color:var(--muted)}
+#search{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--text);font-size:16px;font-family:inherit;padding:11px 0}
+#search::placeholder{color:var(--muted)}
+.hero{padding:22px 4px 6px;text-align:left}
+.hero-en{display:none}
+.hero h1{display:none}
+.hero-sub{font-size:17px}
+.hero-desc{margin:8px 0 0;font-size:14px;max-width:none}
+.count{text-align:left;margin:14px 2px 10px;font-size:13px}
+.sec-label{font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:18px;letter-spacing:.1em;margin:18px 2px 12px;color:var(--gold)}
+/* category icon grid */
+#bigCats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bigcat{cursor:pointer;text-align:center;font-family:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 6px 14px;backdrop-filter:blur(8px)}
+.bigcat:active{transform:scale(.97)}
+.bigcat .tile{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border-radius:17px;font-size:29px;background:linear-gradient(145deg,rgba(242,216,148,.28),rgba(90,70,180,.35));border:1px solid rgba(232,200,122,.45);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.bigcat h3{font-size:15px;margin:0}
+.bigcat .cnt{color:var(--muted);font-size:12px;margin-top:3px}
+.bigcat .cnt b{color:var(--gold);font-weight:700}
+/* tool app rows */
+#cards{display:flex;flex-direction:column;gap:10px}
+#cards .card{display:grid;grid-template-columns:54px 1fr auto;column-gap:13px;align-items:center;border-radius:18px;padding:14px}
+#cards .card .big{grid-row:1/5;display:grid;place-items:center;width:54px;height:54px;border-radius:16px;font-size:27px;background:linear-gradient(145deg,rgba(242,216,148,.25),rgba(90,70,180,.35));border:1px solid rgba(232,200,122,.4)}
+#cards .card h3{grid-column:2;font-size:16px;margin:0;line-height:1.35}
+#cards .card h3 a{color:var(--text);text-decoration:none}
+#cards .card p{grid-column:2;font-size:13px;margin-top:3px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cards .meta{grid-column:2;margin-top:7px;gap:5px}
+#cards .meta .tag{font-size:11px;padding:1px 8px}
+#cards .open{grid-column:3;grid-row:1/5;margin:0;padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+#cards .repo{grid-column:2;margin-top:6px;font-size:12px;color:var(--muted);text-decoration:none}
+#listTitle{font-size:19px;text-align:left;margin:6px 2px 0}
+#backBtn{cursor:pointer;font-family:inherit;font-size:14px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text)}
+/* bottom nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:rgba(11,16,38,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav a,.bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;cursor:pointer;color:var(--muted);text-decoration:none;font-size:11px;font-family:inherit;padding:4px 0;border-radius:12px}
+.bottomnav .ic{font-size:20px;line-height:1.15}
+.bottomnav .active{color:var(--gold)}
+@media(min-width:700px){#bigCats{grid-template-columns:repeat(6,1fr)}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -29,26 +64,24 @@
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="moon" aria-hidden="true"></div>
 <header id="topbar">
-  <a class="brand" href="../"><span class="brand-seal">明</span><span>本然明照<small>brmz.cn</small></span></a>
-  <nav>
-    <a href="../#tools">工具</a><a href="./">開源精品庫</a><a href="../guestbook/">留言板</a><a href="../#about">關於</a><a href="../#contact">聯繫</a>
-  </nav>
+  <div class="appbar">
+    <a class="app-back" href="../" aria-label="返回首頁">‹</a>
+    <div class="app-title"><b>玄學開源精品庫</b><small>OPEN SOURCE COLLECTION · brmz.cn</small></div>
+    <button class="app-search-btn" id="topSearchBtn" type="button" aria-label="搜尋">🔍</button>
+  </div>
+  <label class="app-searchbar"><span>🔍</span><input id="search" type="search" placeholder="搜尋工具，如：奇門、八字、塔羅…"></label>
 </header>
 <main>
-<div style="text-align:left;margin:90px 0 -70px;padding:0 20px;position:relative;z-index:2"><a href="../" style="display:inline-block;padding:8px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);text-decoration:none;font-size:15px">← 返回首頁</a></div>
 <section class="hero" style="padding-bottom:0">
-  <p class="hero-en">OPEN SOURCE COLLECTION</p>
-  <h1 style="font-size:clamp(38px,9vw,64px)">玄學開源精品庫</h1>
-  <p class="hero-sub">站在開源的肩膀上 · 好工具一起用</p>
+  <p class="hero-sub">站在開源的肩膀上 · 好工具一起用 📚</p>
   <p class="hero-desc">大玄從全球最大的開源代碼庫 GitHub 中，精選了一批玄學/命理開源精品項目，部署到本站供大家免費使用。點擊卡片即可直接打開運行，無需安裝。每個項目均保留原作者署名與開源許可證，感謝全球開發者的無私分享。</p>
 </section>
 
-<div id="entryView"><div class="grid" id="bigCats"></div></div>
+<div id="entryView"><p class="sec-label">分類</p><div id="bigCats"></div></div>
 <div id="listView" hidden>
-<div style="text-align:center;margin:26px 0 6px"><button id="backBtn" type="button" style="cursor:pointer;font-family:inherit;font-size:15px;padding:8px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text)">← 返回分類入口</button></div>
-<h2 id="listTitle" style="text-align:center;margin:10px 0 4px"></h2>
+<div style="margin:16px 0 4px"><button id="backBtn" type="button">← 返回分類</button></div>
+<h2 id="listTitle"></h2>
 </div>
-<div style="text-align:center;margin:0 0 14px"><input id="search" type="search" placeholder="搜尋工具，如：奇門、八字、塔羅…" style="width:min(520px,90%);padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px;font-family:inherit;outline:none"></div>
 <p class="count" id="count"></p>
 
 <div class="grid" id="cards">
@@ -408,6 +441,12 @@
 </main>
 <footer>© 2027 本然明照 · 大玄 · brmz.cn<br>
 <span class="muted">由大玄整理 · 代碼地址：<a href="https://github.com/14715191199/brmz-site">github.com/14715191199/brmz-site</a></span><p style="font-size:.85em;opacity:.75;max-width:800px;margin:8px auto">本站為開源代碼展示與學習平台：所展示項目均為 GitHub 公開開源代碼，依其開源許可證（MIT 等）部署運行，保留原作者署名，僅供傳統文化學習與技術交流。內容為傳統文化與娛樂參考，不構成任何決策建議。如有侵權或違規內容，請聯繫 wu108168@gmail.com，我們將及時處理。</p></footer>
+<nav class="bottomnav">
+  <a href="../"><span class="ic">🏠</span>首頁</a>
+  <button type="button" id="navCat" class="active"><span class="ic">🧭</span>分類</button>
+  <button type="button" id="navSearch"><span class="ic">🔍</span>搜索</button>
+  <a href="../guestbook/"><span class="ic">💬</span>留言板</a>
+</nav>
 <script src="../main.js"></script>
 <script>
 (function(){
@@ -423,6 +462,7 @@
   var count=document.getElementById('count'), search=document.getElementById('search'), pager=document.getElementById('pager');
   var entry=document.getElementById('entryView'), listView=document.getElementById('listView'), bigCats=document.getElementById('bigCats');
   var PAGE=12, cat=null, query='', page=1;
+  cards.forEach(function(c){var o=c.querySelector('.open');if(o)o.textContent='打開'});
   function deployed(c){return c.textContent.indexOf('已部署')>-1}
   // build entry cards with counts
   CATS.forEach(function(catDef){
@@ -435,7 +475,7 @@
     })});
     var chips=Object.keys(subs).map(function(k){return '<span class="tag">'+k+'類已收錄 '+subs[k].n+' 個'+(subs[k].d?'（已部署 '+subs[k].d+'）':'')+'</span>'}).join('');
     var b=document.createElement('button'); b.type='button'; b.className='card bigcat';
-    b.innerHTML='<span class="big">'+catDef.icon+'</span><h3>'+catDef.name+'</h3><p>'+catDef.desc+'</p><div class="meta"><span class="tag">共 '+inCat.length+' 個</span><span class="tag">已部署 '+dep+' 個</span></div><div class="subchips">'+chips+'</div><span class="open">進入查看 →</span>';
+    b.innerHTML='<span class="tile">'+catDef.icon+'</span><h3>'+catDef.name+'</h3><p class="cnt"><b>'+inCat.length+'</b> 個 · 已部署 '+dep+'</p>';
     b.addEventListener('click',function(){cat=catDef;page=1;render()});
     bigCats.appendChild(b);
   });
@@ -456,6 +496,7 @@
     if(page>pages)page=pages;
     cards.forEach(function(c){c.hidden=true});
     list.slice((page-1)*PAGE,page*PAGE).forEach(function(c){c.hidden=false});
+    document.getElementById('navCat').classList.toggle('active',!query);document.getElementById('navSearch').classList.toggle('active',!!query);
     count.textContent=showList?('共 '+list.length+' 個工具 · 第 '+page+' / '+pages+' 頁'):('共收錄 '+cards.length+' 個開源項目，點分類進入查看，或直接搜尋');
     pager.innerHTML='';
     if(!showList)return;
@@ -470,6 +511,11 @@
     for(var i=1;i<=pages;i++)btn(String(i),i,false,i===page);
     btn('下一頁',page+1,page>=pages,false);
   }
+  function goEntry(){cat=null;query='';search.value='';page=1;render();window.scrollTo({top:0,behavior:'smooth'})}
+  function focusSearch(){window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){search.focus()},250)}
+  document.getElementById('navCat').addEventListener('click',goEntry);
+  document.getElementById('navSearch').addEventListener('click',focusSearch);
+  document.getElementById('topSearchBtn').addEventListener('click',focusSearch);
   search.addEventListener('input',function(){query=search.value.trim().toLowerCase();page=1;render()});
   render();
 })();
