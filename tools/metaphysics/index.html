@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>metaphysics-engine · 八字分析（離線版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:27px;margin:0 0 8px}.sub,.muted{opacity:.78}
+main{max-width:880px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.86em;opacity:.85}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+label{display:block;margin:10px 0 4px;font-size:.92em}input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:disabled{opacity:.45}.err{color:#ff9c9c}.big{font-size:26px;text-align:center;color:#d4af37}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #2a3468;padding:7px;text-align:center}th{color:#d4af37}
+h2{color:#d4af37;font-size:19px}pre{white-space:pre-wrap;word-break:break-word;font-size:12px}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>metaphysics-engine 綜合引擎</h1><p class="sub">八字四柱 · 藏干十神 · 旺衰用神 · 神煞刑沖（離線分析層）</p></header>
+<main>
+<div class="notice">本站僅運行離線部分；離線部分可直接點擊運行，完整功能需自行部署後端，見源碼說明。（原項目為 Node API／CLI／MCP 服務，含紫微、六爻、奇門、大六壬與 AI 接口；本站以瀏覽器直接運行其開源八字分析服務層。）</div>
+<div class="card">
+<div class="row">
+<div><label for="dt">出生時間（公曆）</label><input id="dt" type="datetime-local" value="2000-02-05T08:30"></div>
+<div><label for="gender">性別（大運順逆原後端計算，本頁僅記錄）</label><select id="gender"><option value="female">女</option><option value="male">男</option></select></div>
+</div>
+<button id="go" type="button" disabled>引擎載入中…</button>
+<p class="muted" id="status">經 jsDelivr CDN 載入原項目 backend/services/bazi.service.js（ES module）與 lunar-javascript，計算全部在本機完成。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+</main>
+<footer>原項目 <a href="https://github.com/qilaidev/metaphysics-engine" target="_blank" rel="noopener">qilaidev/metaphysics-engine</a>（MIT License，見 LICENSE），本站部署供學習交流。排盤為傳統文化實踐，僅供參考。</footer>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.8.3/lunar.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let analyzeChart=null;
+try{
+  const mod=await import('https://cdn.jsdelivr.net/gh/qilaidev/metaphysics-engine@c251d04/backend/services/bazi.service.js');
+  analyzeChart=mod.analyzeChart;
+  $('go').disabled=false;$('go').textContent='排盤分析';
+  $('status').textContent='引擎已載入，計算全部在本機完成，不上傳出生資料。';
+}catch(e){$('status').textContent='';$('err').textContent='引擎載入失敗：'+(e.message||e);}
+const EL={Wood:'木',Fire:'火',Earth:'土',Metal:'金',Water:'水'};
+$('go').addEventListener('click',()=>{
+  $('err').textContent='';$('out').innerHTML='';
+  try{
+    const d=new Date($('dt').value);
+    if(isNaN(d))throw new Error('請填出生時間');
+    const ec=Solar.fromDate(d).getLunar().getEightChar();
+    const mk=(g,z)=>({charStem:g,charBranch:z});
+    const pillars={
+      year:mk(ec.getYearGan(),ec.getYearZhi()),month:mk(ec.getMonthGan(),ec.getMonthZhi()),
+      day:mk(ec.getDayGan(),ec.getDayZhi()),hour:mk(ec.getTimeGan(),ec.getTimeZhi())};
+    const r=analyzeChart(pillars);
+    const names={year:'年柱',month:'月柱',day:'日柱',hour:'時柱'};
+    let h='<div class="card"><div class="big">'+['year','month','day','hour'].map(k=>esc(pillars[k].charStem+pillars[k].charBranch)).join('　')+'</div>';
+    h+='<p style="text-align:center">日主 '+esc(r.dayMaster.stem)+'（'+esc(EL[r.dayMaster.element]||r.dayMaster.element||'')+'）</p>';
+    h+='<table><tr><th>柱</th><th>干支</th><th>天干十神</th><th>藏干（十神）</th><th>納音</th><th>十二長生</th></tr>'
+      +['year','month','day','hour'].map(k=>{const p=r.pillarDetails[k];return '<tr><td>'+names[k]+'</td><td>'+esc(p.ganzhi)+'</td><td>'
+      +esc(p.stemTenGod&&(p.stemTenGod.cn||p.stemTenGod.name)||'')+'</td><td>'
+      +p.hiddenStems.map(x=>esc(x.stem)+'（'+esc(x.tenGod&&(x.tenGod.cn||x.tenGod.name)||'')+'）').join('、')
+      +'</td><td>'+esc(p.nayin||'')+'</td><td>'+esc(p.twelveStage&&(p.twelveStage.cn||p.twelveStage.name)||'')+'</td></tr>';}).join('')+'</table></div>';
+    h+='<div class="card"><h2>五行力量（藏干加權）</h2><table><tr><th>五行</th><th>分數</th><th>佔比</th></tr>'
+      +Object.keys(r.weightedElements.scores).map(k=>'<tr><td>'+esc(EL[k]||k)+'</td><td>'+esc(r.weightedElements.scores[k])+'</td><td>'+esc(r.weightedElements.percent[k])+'%</td></tr>').join('')+'</table>';
+    h+='<h2>旺衰與用神</h2><pre>'+esc(JSON.stringify({strength:r.strength,usefulGod:r.usefulGod,specialPattern:r.specialPattern,tiaohou:r.tiaohou,monthlyStructure:r.monthlyStructure},null,2))+'</pre>';
+    h+='<h2>神煞／刑沖／空亡／胎元命宮</h2><pre>'+esc(JSON.stringify({shensha:r.shensha,relations:r.relations,xunkong:r.xunkong,keyPoints:r.keyPoints},null,2))+'</pre></div>';
+    $('out').innerHTML=h;
+  }catch(e){$('err').textContent=e.message||String(e);}
+});
+</script></body></html>

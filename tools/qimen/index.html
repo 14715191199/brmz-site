@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qfdk/qimen · 奇門遁甲排盤（離線版）— 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:27px;margin:0 0 8px}.sub,.muted{opacity:.78}
+main{max-width:880px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.86em;opacity:.85}
+.card{background:#141b3d;border:1px solid #2a3468;border-radius:12px;padding:18px;margin:14px 0}
+.notice{background:#2a2110;border:1px solid #d4af37;border-radius:12px;padding:12px 16px;margin:14px 0;color:#f2d894}
+label{display:block;margin:10px 0 4px;font-size:.92em}input,select{background:#0b1026;color:#e8e4d8;border:1px solid #2a3468;border-radius:8px;padding:9px;width:100%;box-sizing:border-box;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#d4af37;color:#141b3d;border:0;border-radius:8px;padding:11px 22px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;width:100%}
+button:disabled{opacity:.45}.err{color:#ff9c9c}.big{font-size:22px;text-align:center;color:#d4af37}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gong{background:#0b1026;border:1px solid #2a3468;border-radius:10px;padding:10px;text-align:center;min-height:118px}
+.gong b{color:#d4af37;font-size:18px}.gong small{display:block;opacity:.75}pre{white-space:pre-wrap;word-break:break-word;font-size:12px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #2a3468;padding:7px;text-align:center}th{color:#d4af37}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><h1>奇門遁甲排盤</h1><p class="sub">qfdk/qimen · 時家轉盤奇門 · 九宮／八門／九星／八神／格局</p></header>
+<main>
+<div class="notice">本站僅運行離線部分；離線部分可直接點擊運行，完整功能需自行部署後端，見源碼說明。（原項目為 Node／Express 服務，另有未開源的斷局模塊；本站以瀏覽器直接運行其開源排盤邏輯，只排盤與註釋，不斷吉凶。）</div>
+<div class="card">
+<div class="row">
+<div><label for="dt">起局時間</label><input id="dt" type="datetime-local"></div>
+<div><label for="purpose">所問之事</label><select id="purpose">
+<option value="综合">綜合</option><option value="事业">事業</option><option value="财运">財運</option><option value="婚姻">婚姻</option><option value="健康">健康</option><option value="学业">學業</option><option value="出行">出行</option><option value="失物">失物</option><option value="寻人">尋人</option><option value="官司">官司</option></select></div>
+<div><label for="ju">定局法</label><select id="ju"><option value="茅山">茅山</option><option value="拆补">拆補</option><option value="置闰">置閏</option></select></div>
+<div><label for="birth">出生年（選填，標年命落宮）</label><input id="birth" type="number" min="1900" max="2100" placeholder="如 1990"></div>
+</div>
+<button id="go" type="button" disabled>排盤邏輯載入中…</button>
+<p class="muted" id="status">經 jsDelivr CDN 載入原項目 lib/ 排盤模組與 lunar-javascript，計算全部在本機完成。</p>
+<div id="err" class="err" role="alert"></div>
+</div>
+<div id="out"></div>
+</main>
+<footer>原項目 <a href="https://github.com/qfdk/qimen" target="_blank" rel="noopener">qfdk/qimen</a>（MIT License，見 LICENSE），本站部署供學習交流。盤面供學習研究，不能替代醫療、法律或投資方面的專業意見。</footer>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.8.3/lunar.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+$('dt').value=now.toISOString().slice(0,16);
+let calculate=null,lastPan=null;
+const BASE='https://cdn.jsdelivr.net/gh/qfdk/qimen@03b7445/lib/';
+const FILES=['constants','ganzhi','dingju','dipan','jiuxing','bamen','bashen','keying','jieduan','qimen'];
+async function load(){
+  globalThis.process={env:{}};
+  const mods={};
+  const req=name=>{
+    if(name==='lunar-javascript')return{Lunar:globalThis.Lunar,Solar:globalThis.Solar};
+    if(name==='node:path')return{resolve:()=>''};
+    const key=name.replace('./','');
+    if(!(key in mods))throw new Error('模組未載入：'+name);
+    return mods[key];
+  };
+  for(const f of FILES){
+    const r=await fetch(BASE+f+'.js');
+    if(!r.ok)throw new Error('載入失敗 '+f+'（HTTP '+r.status+'）');
+    const code=await r.text();
+    const module={exports:{}};
+    new Function('module','exports','require','process',code)(module,module.exports,req,globalThis.process);
+    mods[f]=module.exports;
+  }
+  calculate=mods.qimen.calculate;
+}
+load().then(()=>{$('go').disabled=false;$('go').textContent='起局排盤';$('status').textContent='排盤邏輯已載入，計算全部在本機完成，不上傳資料。';})
+.catch(e=>{$('status').textContent='';$('err').textContent=e.message||String(e);});
+$('go').addEventListener('click',()=>{
+  $('err').textContent='';$('out').innerHTML='';
+  try{
+    const opts={purpose:$('purpose').value,juMethod:$('ju').value};
+    if($('birth').value)opts.birthYear=Number($('birth').value);
+    const pan=calculate(new Date($('dt').value),opts);lastPan=pan;
+    const order=['4','9','2','3','5','7','8','1','6'];
+    let h='<div class="card"><div class="big">'+esc(pan.juShu.fullName)+' · 值符 '+esc(pan.zhiFuXing)+' · 值使 '+esc(pan.zhiShiMen)+'</div>';
+    h+='<p style="text-align:center">公曆 '+esc(pan.basicInfo.date)+'　農曆 '+esc(pan.basicInfo.lunarDate)+'<br>四柱 '+esc([pan.siZhu.year,pan.siZhu.month,pan.siZhu.day,pan.siZhu.time].join(' '))+'　旬首 '+esc(pan.xunShouName+pan.xunShou)+'　空亡 '+esc(pan.kongWangZhi.join(''))+'　驛馬 '+esc(pan.maStar.zhi)+'</p>';
+    if(pan.nianMing&&pan.nianMing.self)h+='<p style="text-align:center">年命 '+esc(pan.nianMing.self.ganZhi)+'，落 '+esc(pan.nianMing.self.gong)+' 宮</p>';
+    h+='<div class="grid9">'+order.map(g=>{const a=pan.jiuGongAnalysis[g]||{};
+      return '<div class="gong"><b>'+esc(a.gongName||g)+' '+esc(g)+'宮</b><small>'+esc(a.direction||'')+'</small>'
+      +esc(pan.baShen[g]||'')+'<br>'+esc(pan.jiuXing[g]||'')+'<br>'+esc(pan.baMen[g]||'')
+      +'<br>天盤 '+esc(pan.tianPan[g]||'—')+'　地盤 '+esc(pan.diPan[g]||'—')
+      +'<br><small>暗干 '+esc(pan.anGan[g]||'—')+(pan.kongWangGong.includes(g)?'　空亡':'')+(pan.maStar.gong===g?'　驛馬':'')+'</small></div>';}).join('')+'</div></div>';
+    if(pan.geju&&pan.geju.length)h+='<div class="card"><h2 style="color:#d4af37">格局</h2>'+pan.geju.map(x=>'<p><b>'+esc(x.name)+'</b>'+(x.gong?'（'+esc(x.gong)+'宮）':'')+'：'+esc(x.explain)+'</p>').join('')+'</div>';
+    h+='<div class="card"><h2 style="color:#d4af37">逐宮註釋</h2>'+order.map(g=>{const a=pan.jiuGongAnalysis[g]||{};
+      return '<p><b>'+esc(a.gongName||g)+'宮</b>：'+esc(a.explain||'')+'</p>';}).join('')
+      +'<button type="button" id="copyBtn">複製盤面 JSON（可貼給 AI 分析）</button></div>';
+    $('out').innerHTML=h;
+    $('copyBtn').addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(JSON.stringify(lastPan,null,2));$('copyBtn').textContent='已複製盤面 JSON';}
+      catch(e){$('err').textContent='複製失敗，請手動選取頁面內容。';}
+    });
+  }catch(e){$('err').textContent=e.message||String(e);}
+});
+</script></body></html>
