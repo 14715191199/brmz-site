@@ -1,0 +1,1 @@
+import"./index-D7uc1Myp.js";import{B as r,S as i}from"./ganzhi-tables-CePeovBN.js";const o={...i,...r,木:"木",火:"火",土:"土",金:"金",水:"水"};function a(n){const t=n?.trim();return t&&Object.hasOwn(o,t)?o[t]:void 0}export{a as g};

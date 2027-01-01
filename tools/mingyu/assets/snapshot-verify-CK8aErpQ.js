@@ -1,0 +1,1 @@
+import{ak as r,j as n}from"./index-D7uc1Myp.js";const u=1e-9;function e(a,s="result.data",t){return new r("REPROMPT_SNAPSHOT_TAMPERED",a,{path:s})}function p(a,s="result.currentTime"){if(typeof a!="string"||!Number.isFinite(Date.parse(a)))throw e("原盘参考时刻缺失或无效，请依原始资料重新排盘。",s);return a}function f(a,s,t,o){if(!n(a,s,o))throw e(t)}export{u as R,f as a,p as b,e as s};

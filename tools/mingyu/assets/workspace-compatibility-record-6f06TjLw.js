@@ -1,0 +1,1 @@
+import{w as y,ac as n}from"./index-D7uc1Myp.js";async function p(o,t,a,i,r,c){const s=o(t,a,i,r,{relationship:c});try{return await y(()=>n(t,a,{method:i,question:r,relationship:c,inputJson:JSON.stringify(s)}))}catch{return}}export{p as s};

@@ -1,0 +1,1 @@
+function l(a){let e=null,n=-1/0;const t=r=>{if(r-n<32){e=requestAnimationFrame(t);return}e=null,n=r,a()};return{schedule(){e??=requestAnimationFrame(t)},cancel(){e!==null&&cancelAnimationFrame(e),e=null}}}export{l as c};

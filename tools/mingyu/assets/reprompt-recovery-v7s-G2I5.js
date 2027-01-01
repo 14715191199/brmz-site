@@ -1,0 +1,1 @@
+const t="可用保存的完整盘面追问。若只有令牌，请核对原始出生资料、地点与时区、排盘选项和参考时刻后重新排盘。",e="追问令牌与当前典籍版本不一致。"+t,c="重建盘面与原盘摘要不一致。"+t;function n(s){return s instanceof Error&&"code"in s&&s.code==="REPROMPT_TOKEN_INVALID"&&(s.message===e||s.message===c)?s.message:void 0}export{c as digestMismatch,n as repromptRecoveryMessage,e as staticDataMismatch};
