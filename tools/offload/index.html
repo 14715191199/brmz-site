@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1026">
+<meta name="description" content="Offload 清明夢離線演示：睡前儀式清單、雙耳節拍、夢境日記與現實檢驗提醒，資料只留在你的瀏覽器。">
+<title>Offload 清明夢 · 本然明照 — brmz.cn</title><link rel="icon" href="../../icons/icon.svg" type="image/svg+xml"><style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+header,main,footer{max-width:960px;margin:0 auto;padding:0 18px}header{padding-top:64px;text-align:center}
+h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.1em;font-size:clamp(28px,6vw,44px);margin:8px 0 4px}
+h2{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.06em;margin-top:0}
+.sub,.muted{color:var(--muted)}a{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
+.notice{border:1px solid rgba(232,200,122,.6);background:rgba(232,200,122,.1);border-radius:14px;padding:12px 16px;color:var(--gold)}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit;color-scheme:dark}
+textarea{min-height:96px;resize:vertical}input[type=range]{padding:0}input[type=checkbox]{width:auto;accent-color:#e8c87a;transform:scale(1.25);margin-right:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 26px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin:16px 8px 0 0}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400}
+button:disabled{opacity:.45;cursor:default}
+.check{display:flex;align-items:flex-start;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:rgba(11,16,38,.45);cursor:pointer;color:var(--text);font-size:16px}
+.check small{display:block;color:var(--muted)}
+.check.done{opacity:.65}.check.done b{text-decoration:line-through}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f7bd8,#e8c87a);transition:width .4s}
+.tag{display:inline-block;padding:1px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.entry{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:rgba(11,16,38,.5)}
+.entry h3{margin:0 0 4px;font-size:17px}.entry p{white-space:pre-wrap;margin:6px 0}
+.entry .del{padding:5px 16px;font-size:14px;margin-top:8px}
+.breath{width:120px;height:120px;margin:18px auto;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);background:radial-gradient(circle,rgba(232,200,122,.22),rgba(90,70,180,.12) 70%);transition:transform 4s ease-in-out;text-align:center;font-size:15px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);z-index:99998;max-width:min(92vw,520px);background:rgba(20,24,58,.97);border:1px solid var(--gold);color:var(--text);border-radius:16px;padding:16px 20px;box-shadow:0 10px 34px rgba(0,0,0,.5);transition:transform .45s}
+#toast.show{transform:translate(-50%,0)}#toast b{color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+</style></head>
+<body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a>
+<header><p class="sub"><a href="../../">本然明照</a> · <a href="../../github/">開源精品庫</a></p>
+<h1>🌙 Offload 清明夢</h1><p class="sub">睡前儀式 · 雙耳節拍 · 夢境日記 · 現實檢驗（離線演示）</p></header>
+<main>
+<p class="notice">⚠️ 本站僅運行離線部分；完整功能需自行部署後端，見源碼說明。<br>
+<span style="font-size:14px">原倉庫目前只有說明文件、許可證與一張佔位頁，應用本體並未在倉庫中公開；本頁是本站依其公開說明自寫的繁體離線演示，並非原應用。所有記錄只保存在你的瀏覽器，不會上傳。</span></p>
+
+<section class="card"><h2>🕯️ 睡前儀式清單</h2>
+<p class="muted">把腦中盤旋的事一件件放下，再去睡。勾選進度會依日期保存在本機，隔天自動重新開始。</p>
+<div class="bar"><i id="ritualBar"></i></div><p class="muted" id="ritualStat"></p>
+<div id="ritualList"></div>
+<label for="dump">腦力傾倒：把今晚放不下的事全寫下來（只存本機）</label>
+<textarea id="dump" placeholder="例如：明天要回的訊息、還沒想通的事、擔心的事……寫完就先交給夜晚。"></textarea>
+<label for="intention">今晚的意圖（一句話）</label>
+<input id="intention" placeholder="例如：我放下今天，迎接安穩的休息；夢中我會認出自己在做夢。">
+<div><button id="saveRitual" type="button">保存今晚的儀式</button><button id="release" class="ghost" type="button">✨ 放下並清空傾倒</button><button id="resetRitual" class="ghost" type="button">重置清單</button></div>
+<p class="muted" id="ritualMsg"></p>
+<div class="breath" id="breath">呼吸<br>吸氣 4 秒</div>
+<p class="muted" style="text-align:center">跟著圓圈呼吸：吸氣 4 秒、停留 4 秒、吐氣 6 秒。<button id="breathBtn" class="ghost" type="button" style="margin-top:6px">開始呼吸練習</button></p>
+</section>
+
+<section class="card"><h2>🎧 雙耳節拍</h2>
+<p class="muted">左右耳各播一個略有差異的純音，差值就是節拍頻率（原項目說明採 200Hz／204Hz 的 4Hz 搭配）。請戴耳機、音量放低；證據效果因人而異，感到不適請立即停止。這是放鬆輔助，不是醫療處置。</p>
+<div class="grid">
+<div><label for="baseFreq">基礎頻率 <span id="baseVal">200</span>Hz</label><input type="range" id="baseFreq" min="100" max="300" step="5" value="200"></div>
+<div><label for="beatFreq">節拍頻率</label><select id="beatFreq"><option value="2">2Hz · 深沉放鬆</option><option value="4" selected>4Hz · 睡前常用</option><option value="6">6Hz · 冥想</option><option value="8">8Hz · 靜心</option><option value="10">10Hz · 專注放鬆</option></select></div>
+<div><label for="volume">音量 <span id="volVal">30</span>%</label><input type="range" id="volume" min="0" max="80" step="1" value="30"></div>
+<div><label for="timerMin">自動停止</label><select id="timerMin"><option value="0">不自動停止</option><option value="10">10 分鐘</option><option value="20" selected>20 分鐘</option><option value="30">30 分鐘</option><option value="60">60 分鐘</option></select></div>
+</div>
+<label class="check" style="margin-top:14px"><input type="checkbox" id="pink"><span><b>疊加柔和粉紅噪聲</b><small>以瀏覽器即時合成，遮掩環境雜音</small></span></label>
+<div><button id="audioBtn" type="button">▶ 開始播放</button></div>
+<p class="muted" id="audioStat">尚未播放。聲音全部由你的瀏覽器即時合成，不下載任何音檔。</p>
+</section>
+
+<section class="card"><h2>📓 夢境日記</h2>
+<p class="muted">醒來先別看手機，趁記憶還熱把夢寫下來。日記只存在這台裝置的瀏覽器裡；清除瀏覽資料會一併刪掉，請定期匯出備份。</p>
+<div class="grid">
+<div><label for="dreamDate">日期</label><input type="date" id="dreamDate"></div>
+<div><label for="dreamMood">醒來的心情</label><select id="dreamMood"><option>平靜</option><option>愉快</option><option>驚奇</option><option>困惑</option><option>焦慮</option><option>悲傷</option><option>害怕</option></select></div>
+<div><label for="dreamTag">標記</label><select id="dreamTag"><option>一般</option><option>清明夢</option><option>鮮明</option><option>惡夢</option><option>重複出現</option><option>預示感</option></select></div>
+</div>
+<label for="dreamTitle">標題</label><input id="dreamTitle" placeholder="例如：在老家的屋頂看月亮">
+<label for="dreamText">夢的內容（場景、人物、情緒、夢中是否察覺在做夢）</label>
+<textarea id="dreamText" placeholder="我夢見……"></textarea>
+<div><button id="saveDream" type="button">保存這則夢</button><button id="exportDream" class="ghost" type="button">匯出全部（JSON）</button></div>
+<p class="muted" id="dreamStat"></p><div id="dreamList"></div>
+</section>
+
+<section class="card"><h2>🖐️ 清明夢現實檢驗提醒</h2>
+<p class="muted">白天養成習慣，夢裡才想得起來檢驗：看自己的手數手指、把同一行字讀兩遍、捏住鼻子試著呼吸，並認真問自己「我現在是在做夢嗎？」提醒只在本頁開啟時有效，關閉分頁就會停止。</p>
+<div class="grid">
+<div><label for="remindEvery">提醒間隔</label><select id="remindEvery"><option value="1">1 分鐘（測試）</option><option value="30">30 分鐘</option><option value="60" selected>60 分鐘</option><option value="90">90 分鐘</option><option value="120">120 分鐘</option></select></div>
+<div><label>今日已檢驗</label><p style="margin:8px 0;font-size:20px"><b id="checkCount">0</b> 次 <span class="muted" id="checkHint"></span></p></div>
+</div>
+<div><button id="remindBtn" type="button">開啟提醒</button><button id="checkNow" class="ghost" type="button">現在做一次檢驗</button></div>
+<p class="muted" id="remindStat">提醒尚未開啟。</p>
+</section>
+
+<section class="card"><h2>原項目與完整功能</h2>
+<p class="muted">Offload 是 LYF Mail 推出的睡前腦力傾倒與夢境日記應用，原倉庫說明包含粉紅噪聲、雙耳節拍、夢境標記與本機加密等完整構想；但倉庫中目前只有說明文件、MIT 許可證與一張指向其官網的佔位頁，應用本體未在倉庫公開。本站因此只自寫上方四個可離線運行的部分，未複製原倉庫代碼；完整體驗請循源碼說明前往原項目官網或自行部署。</p>
+<p>源碼：<a href="https://github.com/lyfmail-official/offload" target="_blank" rel="noopener">github.com/lyfmail-official/offload</a>（作者 LYF Mail Official，MIT License，見同目錄 LICENSE）</p></section>
+</main>
+<footer><p>原項目：<a href="https://github.com/lyfmail-official/offload" target="_blank" rel="noopener">lyfmail-official/offload</a>（MIT，保留原作者署名）</p>
+<p>繁體離線演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 睡眠與清明夢內容僅供放鬆與文化學習參考，不構成醫療建議；長期失眠請就醫。</p></footer>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function load(k,f){try{var v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var toastTimer=null;
+function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},9000)}
+
+/* 睡前儀式清單 */
+var STEPS=[
+["調暗燈光，放下手機","讓眼睛和腦袋先知道：今天結束了"],
+["洗漱、換上睡衣","用固定的小動作給身體一個入睡訊號"],
+["腦力傾倒五分鐘","把待辦與擔心全寫進下方欄位，不必整理"],
+["回顧今天三件小事","做完的、感激的、學到的，各想一件"],
+["做幾輪緩慢呼吸","跟著下方圓圈，吸 4 秒、停 4 秒、吐 6 秒"],
+["定下今晚的意圖","一句話就好，也可以是「夢中認出夢」"],
+["做一次現實檢驗","看手、讀字、捏鼻呼吸，問：我在做夢嗎？"],
+["關燈，安心躺下","剩下的事，明天再說"]];
+var ritual=load("offload-ritual",{});
+if(ritual.date!==today())ritual={date:today(),done:{},dump:"",intention:""};
+function renderRitual(){
+  $("ritualList").innerHTML=STEPS.map(function(s,i){
+    var on=!!ritual.done[i];
+    return '<label class="check'+(on?" done":"")+'"><input type="checkbox" data-step="'+i+'"'+(on?" checked":"")+'><span><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></span></label>';
+  }).join("");
+  var n=STEPS.filter(function(_,i){return ritual.done[i]}).length;
+  $("ritualBar").style.width=Math.round(n/STEPS.length*100)+"%";
+  $("ritualStat").textContent="今晚已完成 "+n+" / "+STEPS.length+" 步"+(n===STEPS.length?"，儀式完成，晚安 🌙":"");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step]"),function(box){
+    box.addEventListener("change",function(){ritual.done[box.dataset.step]=box.checked;save("offload-ritual",ritual);renderRitual()});
+  });
+}
+$("dump").value=ritual.dump||"";$("intention").value=ritual.intention||"";
+renderRitual();
+$("saveRitual").onclick=function(){ritual.dump=$("dump").value;ritual.intention=$("intention").value;ritual.date=today();save("offload-ritual",ritual);$("ritualMsg").textContent="已保存在這台裝置。寫下來的事，今晚不用再惦記。"};
+$("release").onclick=function(){$("dump").value="";ritual.dump="";save("offload-ritual",ritual);$("ritualMsg").textContent="✨ 已放下。那些事還在明天等你，但今晚先好好睡。";toast("<b>放下儀式完成</b><br>深呼吸一次，讓肩膀沉下來。晚安。")};
+$("resetRitual").onclick=function(){ritual={date:today(),done:{},dump:$("dump").value,intention:$("intention").value};save("offload-ritual",ritual);renderRitual();$("ritualMsg").textContent="清單已重置。"};
+
+/* 呼吸練習 */
+var breathOn=false,breathTimers=[];
+function breathCycle(){
+  if(!breathOn)return;
+  var el=$("breath");
+  el.innerHTML="吸氣<br>4 秒";el.style.transitionDuration="4s";el.style.transform="scale(1.28)";
+  breathTimers.push(setTimeout(function(){if(!breathOn)return;el.innerHTML="停留<br>4 秒"},4000));
+  breathTimers.push(setTimeout(function(){if(!breathOn)return;el.innerHTML="吐氣<br>6 秒";el.style.transitionDuration="6s";el.style.transform="scale(1)"},8000));
+  breathTimers.push(setTimeout(breathCycle,14000));
+}
+$("breathBtn").onclick=function(){
+  breathOn=!breathOn;
+  this.textContent=breathOn?"停止呼吸練習":"開始呼吸練習";
+  if(breathOn){breathCycle()}else{breathTimers.forEach(clearTimeout);breathTimers=[];$("breath").style.transform="scale(1)";$("breath").innerHTML="呼吸<br>吸氣 4 秒"}
+};
+
+/* 雙耳節拍（WebAudio） */
+var actx=null,nodes=null,stopTimer=null,startedAt=0;
+$("baseFreq").oninput=function(){$("baseVal").textContent=this.value;if(nodes){var b=+this.value;nodes.left.frequency.value=b;nodes.right.frequency.value=b+ +$("beatFreq").value}};
+$("volume").oninput=function(){$("volVal").textContent=this.value;if(nodes)nodes.gain.gain.setTargetAtTime(this.value/100*0.5,actx.currentTime,0.1)};
+$("beatFreq").onchange=function(){if(nodes)nodes.right.frequency.value= +$("baseFreq").value+ +this.value};
+function stopAudio(msg){
+  if(stopTimer){clearTimeout(stopTimer);stopTimer=null}
+  if(nodes&&actx){
+    var n=nodes;nodes=null;
+    n.gain.gain.setTargetAtTime(0,actx.currentTime,0.15);
+    setTimeout(function(){try{n.left.stop();n.right.stop();if(n.noise)n.noise.stop()}catch(e){}},600);
+  }
+  $("audioBtn").textContent="▶ 開始播放";
+  $("audioStat").textContent=msg||"已停止。";
+}
+$("audioBtn").onclick=function(){
+  if(nodes){stopAudio("已停止播放。今晚好夢。");return}
+  var AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){$("audioStat").textContent="這個瀏覽器不支援 WebAudio，無法播放雙耳節拍。";return}
+  if(!actx)actx=new AC();
+  if(actx.state==="suspended")actx.resume();
+  var base=+$("baseFreq").value,beat=+$("beatFreq").value;
+  var gain=actx.createGain();gain.gain.value=0;gain.connect(actx.destination);
+  gain.gain.setTargetAtTime($("volume").value/100*0.5,actx.currentTime,0.4);
+  function ear(freq,pan){
+    var osc=actx.createOscillator();osc.type="sine";osc.frequency.value=freq;
+    var p=actx.createStereoPanner?actx.createStereoPanner():null;
+    if(p){p.pan.value=pan;osc.connect(p);p.connect(gain)}else{osc.connect(gain)}
+    osc.start();return osc;
+  }
+  var left=ear(base,-1),right=ear(base+beat,1),noise=null;
+  if($("pink").checked){
+    var len=actx.sampleRate*2,buf=actx.createBuffer(1,len,actx.sampleRate),data=buf.getChannelData(0);
+    var b0=0,b1=0,b2=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;b0=0.997*b0+0.029591*w;b1=0.985*b1+0.032534*w;b2=0.95*b2+0.048056*w;data[i]=(b0+b1+b2+w*0.05)*0.55}
+    noise=actx.createBufferSource();noise.buffer=buf;noise.loop=true;
+    var nf=actx.createBiquadFilter();nf.type="lowpass";nf.frequency.value=900;
+    var ng=actx.createGain();ng.gain.value=0.35;
+    noise.connect(nf);nf.connect(ng);ng.connect(gain);noise.start();
+  }
+  nodes={left:left,right:right,noise:noise,gain:gain};startedAt=Date.now();
+  $("audioBtn").textContent="⏸ 停止播放";
+  var mins=+$("timerMin").value;
+  $("audioStat").textContent="播放中：左耳 "+base+"Hz、右耳 "+(base+beat)+"Hz（節拍 "+beat+"Hz）"+($("pink").checked?"，含粉紅噪聲":"")+(mins?"，"+mins+" 分鐘後自動停止":"")+"。請戴耳機、放低音量。";
+  if(mins)stopTimer=setTimeout(function(){stopAudio("定時結束，已自動停止。晚安 🌙")},mins*60000);
+};
+
+/* 夢境日記（localStorage） */
+var dreams=load("offload-dreams",[]);
+$("dreamDate").value=today();
+function renderDreams(){
+  var lucid=dreams.filter(function(d){return d.tag==="清明夢"}).length;
+  $("dreamStat").textContent=dreams.length?("本機共保存 "+dreams.length+" 則夢，其中清明夢 "+lucid+" 則。"):"還沒有記錄。今晚做個好夢，明早來寫第一則。";
+  $("dreamList").innerHTML=dreams.map(function(d,i){
+    return '<article class="entry"><h3>'+esc(d.title||"（無標題）")+'</h3><span class="tag">'+esc(d.date)+'</span><span class="tag">'+esc(d.tag)+'</span><span class="tag">心情：'+esc(d.mood)+'</span><p>'+esc(d.text)+'</p><button class="ghost del" type="button" data-del="'+i+'">刪除這則</button></article>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(btn){
+    btn.onclick=function(){if(confirm("確定刪除這則夢境記錄？")){dreams.splice(+btn.dataset.del,1);save("offload-dreams",dreams);renderDreams()}};
+  });
+}
+renderDreams();
+$("saveDream").onclick=function(){
+  var text=$("dreamText").value.trim();
+  if(!text){$("dreamStat").textContent="先寫一點夢的內容再保存。";return}
+  dreams.unshift({date:$("dreamDate").value||today(),title:$("dreamTitle").value.trim(),mood:$("dreamMood").value,tag:$("dreamTag").value,text:text});
+  save("offload-dreams",dreams);
+  $("dreamTitle").value="";$("dreamText").value="";
+  renderDreams();toast("<b>夢境已保存</b><br>只存在這台裝置裡，沒有上傳。");
+};
+$("exportDream").onclick=function(){
+  if(!dreams.length){$("dreamStat").textContent="還沒有可匯出的記錄。";return}
+  var blob=new Blob([JSON.stringify(dreams,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="offload-dream-journal.json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+};
+
+/* 現實檢驗提醒 */
+var checks=load("offload-checks",{});
+if(checks.date!==today())checks={date:today(),count:0};
+function renderChecks(){
+  $("checkCount").textContent=checks.count;
+  $("checkHint").textContent=checks.count>=5?"，習慣正在成形":(checks.count>0?"，繼續保持":"，從現在開始");
+}
+renderChecks();
+function doCheck(fromReminder){
+  checks.count++;checks.date=today();save("offload-checks",checks);renderChecks();
+  toast("<b>現實檢驗"+(fromReminder?"提醒":"")+"</b><br>看你的手，數一數手指；把這行字讀兩遍；捏住鼻子試著呼吸。<br>認真問自己：<b>我現在是在做夢嗎？</b>");
+  if(fromReminder&&window.Notification&&Notification.permission==="granted"){
+    try{new Notification("現實檢驗提醒",{body:"看手、讀字、捏鼻呼吸——我現在是在做夢嗎？"})}catch(e){}
+  }
+}
+$("checkNow").onclick=function(){doCheck(false)};
+var remindTimer=null;
+$("remindBtn").onclick=function(){
+  if(remindTimer){clearInterval(remindTimer);remindTimer=null;this.textContent="開啟提醒";$("remindStat").textContent="提醒已關閉。";return}
+  var mins=+$("remindEvery").value;
+  if(window.Notification&&Notification.permission==="default")Notification.requestPermission();
+  remindTimer=setInterval(function(){doCheck(true)},mins*60000);
+  this.textContent="關閉提醒";
+  $("remindStat").textContent="提醒已開啟：每 "+mins+" 分鐘提醒一次（只在本頁開啟時有效）。第一次提醒在 "+mins+" 分鐘後，也可以先按「現在做一次檢驗」練習。";
+};
+})();
+</script>
+</body></html>

@@ -1,0 +1,7 @@
+Offload 清明夢 — 本站部署說明
+原項目：https://github.com/lyfmail-official/offload（作者 LYF Mail Official，MIT License，見 LICENSE）
+本站（brmz.cn）部署調整：
+- 本站僅運行離線部分；完整功能需自行部署後端，見源碼說明。
+- 原倉庫僅有 README、LICENSE 與一張指向原項目官網的佔位頁（index.html），應用本體未在倉庫中公開、未隨倉庫開源；完整體驗請循源碼說明前往原項目官網或自行部署。
+- 本站為自寫繁體離線演示頁（index.html），依原倉庫公開說明實現四個部分：睡前儀式清單（含腦力傾倒與呼吸練習）、雙耳節拍（WebAudio 即時合成，預設左耳 200Hz／右耳 204Hz 的 4Hz，可疊加粉紅噪聲）、夢境日記（localStorage 本機保存，可匯出 JSON）、清明夢現實檢驗提醒（本頁開啟時定時提醒）。未複製原倉庫代碼，未加入統計、跳轉或第三方追蹤腳本；聲音由訪客瀏覽器合成，記錄只留在訪客裝置。
+- 頁面已注入 brmz-back 返回按鈕（← 精品庫，連回 /github/）。
