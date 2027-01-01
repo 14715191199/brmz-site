@@ -92,7 +92,39 @@
 </section>
 </main>
 <footer>© 2027 本然明照 · 大玄 · brmz.cn<br>
-<span class="muted">由大玄開發 · 代碼地址：<a href="https://github.com/14715191199/brmz-site">github.com/14715191199/brmz-site</a></span><p style="font-size:.85em;opacity:.75;max-width:800px;margin:8px auto">本站所展示開源項目依其許可證部署運行，保留原作者署名；內容為傳統文化與娛樂參考，不構成任何決策建議。如有侵權或違規內容，請聯繫 wu108168@gmail.com，我們將及時處理。</p></footer>
+<span class="muted">由大玄開發 · 代碼地址：<a href="https://github.com/14715191199/brmz-site">github.com/14715191199/brmz-site</a></span><p style="font-size:.85em;opacity:.75;max-width:800px;margin:8px auto">本站所展示開源項目依其許可證部署運行，保留原作者署名；內容為傳統文化與娛樂參考，不構成任何決策建議。如有侵權或違規內容，請聯繫 wu108168@gmail.com，我們將及時處理。</p><br><a href="#" onclick="document.getElementById('fbModal').style.display='flex';return false" style="color:#e8c766">💬 意見反饋</a></footer>
+<div id="fbModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;align-items:center;justify-content:center;padding:16px">
+<div style="background:#141a33;border:1px solid #c9a227;border-radius:16px;max-width:520px;width:100%;padding:24px;color:#eee;max-height:90vh;overflow:auto">
+<h3 style="margin-top:0;color:#e8c766">意見反饋</h3>
+<p style="font-size:.9em;opacity:.85">有什麼問題、建議或想聊的，都可以寫給大玄，提交後會以郵件送達。</p>
+<label>暱稱<br><input id="fbName" maxlength="50" style="width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#0d1226;color:#eee;box-sizing:border-box"></label><br>
+<label>聯繫方式（郵箱/微信，可選）<br><input id="fbContact" maxlength="100" style="width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#0d1226;color:#eee;box-sizing:border-box"></label><br>
+<label>內容<br><textarea id="fbContent" maxlength="20000" rows="8" placeholder="最多 2 萬字，建議 5000 字以內，2000 字最好" style="width:100%;padding:10px;border-radius:8px;border:1px solid #444;background:#0d1226;color:#eee;box-sizing:border-box"></textarea></label>
+<p style="font-size:.85em;opacity:.75">最多 2 萬字，建議 5000 字以內，2000 字最好。<span id="fbCount"></span></p>
+<div style="display:flex;gap:10px;justify-content:flex-end">
+<button onclick="document.getElementById('fbModal').style.display='none'" style="padding:10px 18px;border-radius:8px;background:transparent;color:#eee;border:1px solid #666;cursor:pointer">取消</button>
+<button id="fbSend" style="padding:10px 22px;border-radius:8px;background:#c9a227;color:#111;border:none;font-weight:bold;cursor:pointer">提交反饋</button>
+</div><p id="fbMsg" style="text-align:center"></p>
+</div></div>
+<script>
+(function(){
+var c=document.getElementById('fbContent'),n=document.getElementById('fbCount');
+c.addEventListener('input',function(){n.textContent=' 已寫 '+c.value.length+' 字';});
+document.getElementById('fbSend').addEventListener('click',async function(){
+var btn=this,msg=document.getElementById('fbMsg');
+if(!c.value.trim()){msg.textContent='請先寫點內容';return;}
+btn.disabled=true;msg.textContent='發送中…';
+try{
+var r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('fbName').value,contact:document.getElementById('fbContact').value,content:c.value})});
+var d=await r.json();
+if(d.ok){msg.textContent='✅ 已送達，感謝反饋！';c.value='';setTimeout(function(){document.getElementById('fbModal').style.display='none';msg.textContent='';},1800);}
+else msg.textContent='❌ '+(d.error||'發送失敗');
+}catch(e){msg.textContent='❌ 網絡錯誤，請稍後再試';}
+btn.disabled=false;
+});
+})();
+</script>
+
 <script src="main.js"></script>
 </body>
 </html>
