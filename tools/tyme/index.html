@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黃曆 · Tyme 曆法 — 本然明照</title>
+<style>
+body{margin:0;background:#0b1026;color:#e8e4d8;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+header,footer{text-align:center;padding:24px 16px}h1{color:#d4af37;font-size:28px;margin:0 0 8px}.sub{opacity:.75}
+main{max-width:860px;margin:0 auto;padding:8px 16px 32px}a{color:#d4af37}footer{font-size:.85em;opacity:.75;line-height:1.8}
+.card{background:#141a33;border:1px solid #2a3358;border-radius:14px;padding:18px;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+input{padding:10px;border-radius:8px;border:1px solid #444;background:#0d1226;color:#eee;font-size:16px}
+button{padding:10px 18px;border-radius:8px;background:#c9a227;color:#111;border:none;font-weight:bold;cursor:pointer}
+button.ghost{background:transparent;color:#e8c766;border:1px solid #c9a227}
+.big{font-size:1.6em;font-weight:700;text-align:center;color:#e8c766}
+.center{text-align:center}.muted{opacity:.75;font-size:.92em;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;text-align:center}
+.grid div{background:#0d1226;border:1px solid #2a3358;border-radius:10px;padding:10px}
+.grid b{display:block;color:#d4af37;margin-bottom:4px}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;margin:3px;font-size:.92em}
+.yi{border:1px solid #4caf7d;color:#8fe3b0}.ji{border:1px solid #c65b5b;color:#ff9a9a}
+.god{border:1px solid #2a3358;color:#cfd6f5}
+table{width:100%;border-collapse:collapse;font-size:.88em}th,td{border-bottom:1px solid #2a3358;padding:7px 5px;text-align:left;vertical-align:top}
+th{color:#d4af37;white-space:nowrap}.err{color:#ff9a9a}
+</style>
+</head>
+<body>
+<header><h1>黃曆</h1><p class="sub">農曆 · 干支 · 節氣 · 宜忌 · 吉神凶煞 · 時辰吉凶</p></header>
+<main>
+<div class="card row">
+  <button class="ghost" id="prev">← 前一日</button>
+  <input id="date" type="date">
+  <button class="ghost" id="next">後一日 →</button>
+  <button id="today">今日</button>
+</div>
+<div id="out"></div>
+</main>
+<footer>曆法引擎：<a href="https://github.com/6tail/tyme4ts" target="_blank" rel="noopener">6tail/tyme4ts</a>
+（tyme4ts 1.5.7，MIT License，見 LICENSE），經 jsDelivr CDN 載入；節氣算法源自壽星天文曆（sxwnl），藏曆數據源自 zangli，詳見原項目致謝。
+本站部署供學習交流，傳統文化與娛樂參考。</footer>
+<script type="module">
+import { SolarDay } from 'https://cdn.jsdelivr.net/npm/tyme4ts@1.5.7/+esm';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// tyme4ts 輸出為簡體，本頁做常用字繁簡轉換（僅顯示層）
+const MAP = {'农':'農','历':'曆','阳':'陽','阴':'陰','节':'節','气':'氣','时':'時','开':'開','关':'關','门':'門','闭':'閉','启':'啟','钻':'鑽','订':'訂','纳':'納','绘':'繪','斋':'齋','帐':'帳','殓':'殮','谢':'謝','坛':'壇','庙':'廟','观':'觀','阁':'閣','楼':'樓','桥':'橋','墙':'牆','栋':'棟','仓':'倉','库':'庫','厕':'廁','沟':'溝','渔':'漁','猎':'獵','网':'網','罗':'羅','织':'織','绣':'繡','酿':'釀','酱':'醬','盐':'鹽','药':'藥','医':'醫','疗':'療','针':'針','梦':'夢','满':'滿','执':'執','龙':'龍','匮':'匱','陈':'陳','双':'雙','狮':'獅','处':'處','蝎':'蠍','鱼':'魚','马':'馬','鸡':'雞','猪':'豬','惊':'驚','蛰':'蟄','谷':'穀','种':'種','连':'連','绿':'綠','黄':'黃','鸣':'鳴','将':'將','对':'對','续':'續','宝':'寶','临':'臨','护':'護','驿':'驛','圣':'聖','虚':'虛','离':'離','复':'復','贼':'賊','祸':'禍','败':'敗','厌':'厭','摇':'搖','归':'歸','击':'擊','专':'專','灾':'災','触':'觸','风':'風','废':'廢','穷':'窮','错':'錯','会':'會','鸟':'鳥','岁':'歲','阵':'陣','丧':'喪','冲':'沖','绝':'絕','纯':'純','单':'單','进':'進','问':'問','竖':'豎','补':'補','涂':'塗','扫':'掃','馀':'餘','坏':'壞','齐':'齊','辞':'辭','产':'產','妇':'婦','儿':'兒','孙':'孫','亲':'親','礼':'禮','仪':'儀','宾':'賓','饮':'飲','车':'車','远':'遠','游':'遊','学':'學','习':'習','读':'讀','书':'書','写':'寫','画':'畫','图':'圖','纸':'紙','笔':'筆','砚':'硯'};
+const tw = s => String(s ?? '').split('').map(c => MAP[c] || c).join('');
+const names = arr => (arr || []).map(x => tw(x.getName ? x.getName() : x));
+const tags = (arr, cls) => arr.length ? arr.map(n => `<span class="tag ${cls}">${esc(n)}</span>`).join('') : '<span class="muted">無</span>';
+
+function render() {
+  const out = $('out');
+  try {
+    const [y, m, d] = $('date').value.split('-').map(Number);
+    if (!y) throw new Error('請先選日期');
+    const solar = SolarDay.fromYmd(y, m, d);
+    const lunar = solar.getLunarDay();
+    const gods = lunar.getGods();
+    const luck = g => { try { return g.getLuck().getName(); } catch { return ''; } };
+    const good = gods.filter(g => luck(g) === '吉');
+    const bad = gods.filter(g => luck(g) !== '吉');
+    const fest = [solar.getFestival(), lunar.getFestival(), solar.getLegalHoliday()]
+      .filter(Boolean).map(f => tw(f.getName ? f.getName() : f));
+    const hours = lunar.getHours().map(h => `<tr>
+      <th>${esc(tw(h.getName()))}</th><td>${esc(tw(h.getSixtyCycle().getName()))}</td>
+      <td>${esc(tw(h.getTwelveStar().getName()))}</td>
+      <td>宜 ${esc(names(h.getRecommends()).join('、') || '—')}<br>忌 ${esc(names(h.getAvoids()).join('、') || '—')}</td></tr>`).join('');
+    out.innerHTML = `
+    <div class="card">
+      <p class="big">${y}年${m}月${d}日 · ${esc(tw(solar.getWeek().getName()))}</p>
+      <p class="center">${esc(tw(lunar.toString()))} · ${esc(tw(lunar.getYearSixtyCycle().getName()))}年
+        ${esc(tw(lunar.getLunarMonth().getLunarYear().getZodiac().getName()))}年
+        ${fest.length ? '· ' + esc(fest.join('、')) : ''}</p>
+      <div class="grid">
+        <div><b>干支</b>${esc(tw(lunar.getYearSixtyCycle().getName()))}年 ${esc(tw(lunar.getMonthSixtyCycle().getName()))}月 ${esc(tw(lunar.getSixtyCycle().getName()))}日</div>
+        <div><b>節氣</b>${esc(tw(solar.getTerm().getName()))}（${esc(tw(solar.getTermDay().toString()))}）</div>
+        <div><b>建除 / 黃黑道</b>${esc(tw(lunar.getDuty().getName()))}日 · ${esc(tw(lunar.getTwelveStar().getName()))}</div>
+        <div><b>九星</b>${esc(tw(lunar.getNineStar().toString()))}</div>
+        <div><b>月相</b>${esc(tw(lunar.getPhase().getName()))}</div>
+        <div><b>二十八宿 / 小六壬</b>${esc(tw(lunar.getTwentyEightStar().getName()))} · ${esc(tw(lunar.getMinorRen().getName()))}</div>
+        <div><b>星座</b>${esc(tw(solar.getConstellation().getName()))}</div>
+        <div><b>太歲方位</b>${esc(tw(lunar.getJupiterDirection().getName()))}</div>
+      </div>
+    </div>
+    <div class="card"><h3 style="color:#8fe3b0;margin-top:0">宜</h3>${tags(names(lunar.getRecommends()), 'yi')}
+      <h3 style="color:#ff9a9a">忌</h3>${tags(names(lunar.getAvoids()), 'ji')}</div>
+    <div class="card"><h3 style="color:#d4af37;margin-top:0">吉神</h3>${tags(names(good), 'god')}
+      <h3 style="color:#d4af37">凶煞</h3>${tags(names(bad), 'god')}</div>
+    <div class="card"><h3 style="color:#d4af37;margin-top:0">時辰</h3>
+      <table><tr><th>時辰</th><th>干支</th><th>黃黑道</th><th>宜忌</th></tr>${hours}</table></div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="card err">${esc(e.message || e)}</div>`;
+  }
+}
+function shift(days) {
+  const [y, m, d] = $('date').value.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  $('date').value = dt.toLocaleDateString('en-CA');
+  render();
+}
+$('date').value = new Date().toLocaleDateString('en-CA');
+$('date').addEventListener('change', render);
+$('prev').addEventListener('click', () => shift(-1));
+$('next').addEventListener('click', () => shift(1));
+$('today').addEventListener('click', () => { $('date').value = new Date().toLocaleDateString('en-CA'); render(); });
+render();
+</script>
+</body>
+</html>

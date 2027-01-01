@@ -1,0 +1,11 @@
+6tail/tyme4ts 黃曆 — 本站部署說明
+原項目：https://github.com/6tail/tyme4ts （MIT License，© 2024 6tail，見 LICENSE）
+版本：npm tyme4ts@1.5.7（克隆核對 commit 8c6ca79baba49269508cae4f42e6d4697fd339ac）
+本站（brmz.cn）部署調整：
+- 原項目為曆法庫（無演示頁），本站自寫繁體黃曆演示頁 index.html（農曆、干支、節氣、
+  宜忌、吉神凶煞、時辰宜忌），經 jsDelivr CDN 載入
+  https://cdn.jsdelivr.net/npm/tyme4ts@1.5.7/+esm，本站不打包庫代碼。
+- tyme4ts 輸出為簡體，演示頁在顯示層做常用字繁簡轉換，引擎數據未改動。
+- 無統計、無廣告、無跳轉。節氣算法源自壽星天文曆（sxwnl）、藏曆數據源自 zangli，
+  依原項目 README 致謝在此一併註明。
+文件：index.html、LICENSE、DEPLOY-NOTE.txt（3 個）

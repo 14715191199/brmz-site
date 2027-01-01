@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<title>lunar 八字與老黃曆 · 本然明照 — brmz.cn</title>
+<meta name="description" content="以開源庫 lunar-javascript 查八字四柱與每日老黃曆宜忌">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b1026;--card:rgba(28,32,68,.62);--line:rgba(232,200,122,.28);--text:#ece8fb;--muted:#a9a3cc;--gold:#e8c87a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 80% -10%,#2a2358 0,transparent 60%),radial-gradient(800px 500px at 0 110%,#1c2a5e 0,transparent 55%),var(--bg);color:var(--text);font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;min-height:100dvh}
+header,main,footer{position:relative;max-width:960px;margin:0 auto;padding:0 18px}
+header{padding-top:34px;text-align:center}h1{font-family:"STKaiti","KaiTi","Songti TC",serif;color:var(--gold);letter-spacing:.14em;font-size:clamp(30px,7vw,46px);margin:10px 0 4px}
+.sub{color:var(--muted)}a{color:var(--gold)}nav a{margin:0 10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0}
+label{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,38,.75);color:var(--text);font-size:16px;font-family:inherit;color-scheme:dark}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px}
+button{cursor:pointer;font-family:inherit;font-size:16px;padding:12px 28px;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(135deg,#f2d894,#d9ae55);color:#2a1f05;font-weight:700;margin-top:18px}
+button.ghost{background:rgba(255,255,255,.05);color:var(--text);border-color:var(--line);font-weight:400;margin-left:10px}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--gold);white-space:nowrap;width:9em}
+.tag{display:inline-block;padding:2px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:13px;margin:2px}
+.muted{color:var(--muted)}.err{color:#ffb3b3}footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 18px 44px;border-top:1px solid var(--line);margin-top:34px}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.pillar{border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center;background:rgba(11,16,38,.55)}
+.pillar .gz{font-family:"STKaiti","KaiTi",serif;font-size:30px;color:var(--gold);letter-spacing:.1em}
+.pillar .lab{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="../../">本然明照</a><a href="../../github/">開源精品庫</a></nav>
+<h1>八字與老黃曆</h1>
+<p class="sub">lunar-javascript 開源曆法庫 · 四柱八字 + 每日宜忌</p>
+</header>
+<main>
+<section class="card">
+<div class="grid">
+<div><label>日期（陽曆）</label><input type="date" id="date"></div>
+<div><label>時間</label><input type="time" id="time" value="12:00"></div>
+</div>
+<button id="go">查詢</button><button id="today" class="ghost">回到今天</button>
+<p id="status" class="muted">計算在你的瀏覽器本地完成。庫本身輸出為簡體中文，本頁介面為繁體，結果原文照錄。</p>
+<div id="out"></div>
+</section>
+<section class="card"><h2>說明</h2>
+<p class="muted">本頁以 jsDelivr CDN 載入 lunar-javascript@1.8.3 的 lunar.js，呼叫 Solar / Lunar / EightChar 等官方 API。本站未加入任何統計或跳轉腳本。</p></section>
+</main>
+<footer>
+<p>曆法庫：<a href="https://github.com/6tail/lunar-javascript" target="_blank" rel="noopener">6tail/lunar-javascript</a>（MIT License，見同目錄 LICENSE），保留原作者署名。</p>
+<p>繁體演示頁整理：大玄 · <a href="../../">brmz.cn</a> · 僅供文化學習與娛樂參考，不作人生決策依據。</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.8.3/lunar.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const safe=(fn,fb='')=>{try{const v=fn();return v==null?fb:v;}catch(e){return fb;}};
+const join=v=>Array.isArray(v)?v.join('、'):String(v??'');
+function setToday(){const n=new Date();$('date').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+setToday();
+$('today').addEventListener('click',()=>{setToday();$('go').click();});
+$('go').addEventListener('click',()=>{
+  const st=$('status'),out=$('out');out.innerHTML='';
+  try{
+    if(typeof Solar==='undefined')throw new Error('lunar 庫尚未載入，請檢查網路後重新整理');
+    const [y,m,d]=$('date').value.split('-').map(Number);
+    const [hh,mm]=($('time').value||'12:00').split(':').map(Number);
+    if(!y)throw new Error('請先選日期');
+    const solar=Solar.fromYmdHms(y,m,d,hh||0,mm||0,0);
+    const lunar=solar.getLunar();
+    const ec=safe(()=>lunar.getEightChar(),null);
+    let html='<p><span class="tag">陽曆 '+esc(solar.toFullString())+'</span></p>'
+      +'<p><span class="tag">農曆 '+esc(safe(()=>lunar.toFullString()))+'</span></p>';
+    if(ec){
+      const cols=[['年柱','getYear','getYearWuXing','getYearNaYin','getYearShiShenGan'],
+                  ['月柱','getMonth','getMonthWuXing','getMonthNaYin','getMonthShiShenGan'],
+                  ['日柱','getDay','getDayWuXing','getDayNaYin','getDayShiShenGan'],
+                  ['時柱','getTime','getTimeWuXing','getTimeNaYin','getTimeShiShenGan']];
+      html+='<h2>八字四柱</h2><div class="pillars">'+cols.map(c=>
+        '<div class="pillar"><div class="lab">'+c[0]+'</div><div class="gz">'+esc(safe(()=>ec[c[1]]()))+'</div>'
+        +'<div class="lab">'+esc(safe(()=>ec[c[2]]()))+' · '+esc(safe(()=>ec[c[4]]()))+'</div>'
+        +'<div class="lab">納音 '+esc(safe(()=>ec[c[3]]()))+'</div></div>').join('')+'</div>'
+        +'<p class="muted">胎元 '+esc(safe(()=>ec.getTaiYuan()))+'（'+esc(safe(()=>ec.getTaiYuanNaYin()))+'）'
+        +' · 命宮 '+esc(safe(()=>ec.getMingGong()))+'（'+esc(safe(()=>ec.getMingGongNaYin()))+'）'
+        +' · 身宮 '+esc(safe(()=>ec.getShenGong()))+'（'+esc(safe(()=>ec.getShenGongNaYin()))+'）</p>';
+    }
+    const rows=[
+      ['生肖 / 星座',safe(()=>lunar.getYearShengXiao())+' / '+safe(()=>solar.getXingZuo())+'座'],
+      ['節氣',safe(()=>{const p=lunar.getPrevJieQi(),n=lunar.getNextJieQi();return (p?p.getName()+' '+p.getSolar().toYmd():'')+(n?' → '+n.getName()+' '+n.getSolar().toYmd():'');})],
+      ['宜',join(safe(()=>lunar.getDayYi(),[]))],
+      ['忌',join(safe(()=>lunar.getDayJi(),[]))],
+      ['吉神宜趨',join(safe(()=>lunar.getDayJiShen(),[]))],
+      ['凶煞宜忌',join(safe(()=>lunar.getDayXiongSha(),[]))],
+      ['彭祖百忌',safe(()=>lunar.getPengZuGan())+' '+safe(()=>lunar.getPengZuZhi())],
+      ['沖煞','沖'+safe(()=>lunar.getDayChongDesc())+' 煞'+safe(()=>lunar.getDaySha())],
+      ['星宿',safe(()=>lunar.getXiu())+safe(()=>lunar.getZheng())+safe(()=>lunar.getAnimal())+'（'+safe(()=>lunar.getXiuLuck())+'）'],
+      ['吉神方位','喜神 '+safe(()=>lunar.getDayPositionXiDesc())+' · 福神 '+safe(()=>lunar.getDayPositionFuDesc())+' · 財神 '+safe(()=>lunar.getDayPositionCaiDesc())+' · 陽貴 '+safe(()=>lunar.getDayPositionYangGuiDesc())+' · 陰貴 '+safe(()=>lunar.getDayPositionYinGuiDesc())],
+      ['建除 / 黃道',safe(()=>lunar.getZhiXing())+'日 · '+safe(()=>lunar.getDayTianShen())+'（'+safe(()=>lunar.getDayTianShenType())+'／'+safe(()=>lunar.getDayTianShenLuck())+'）'],
+      ['節日',join(safe(()=>lunar.getFestivals(),[]).concat(safe(()=>solar.getFestivals(),[])))||'—']
+    ].filter(r=>r[1]&&String(r[1]).trim());
+    html+='<h2>老黃曆</h2><table>'+rows.map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('')+'</table>';
+    out.innerHTML=html;
+    st.className='muted';st.textContent='查詢完成。';
+  }catch(e){st.className='err';st.textContent='查詢失敗：'+e.message;}
+});
+$('go').click();
+</script>
+</body>
+</html>

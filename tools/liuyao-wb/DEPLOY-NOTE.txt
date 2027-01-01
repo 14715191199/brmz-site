@@ -1,0 +1,11 @@
+Derek-Zhang888/liuyao-workbench 六爻工作台 — 本站部署說明
+原項目：https://github.com/Derek-Zhang888/liuyao-workbench （MIT License，© 2026 Derek-Zhang888，見 LICENSE）
+版本：1.4.0（commit c5be1d7a5d6f7de1e16e04fcb93ebbeaf7ce48af，React 18 + Vite 5，HashRouter，相對 base）
+本站（brmz.cn）部署調整：
+- 以 vite build 構建靜態產物部署於 tools/liuyao-wb/，功能與原 Web 版一致
+  （起卦排盤、卦例庫、占斷復盤；數據存瀏覽器 IndexedDB，零後端）。
+- 二進制圖標不入庫：favicon / apple-touch-icon / manifest 圖標改走 jsDelivr CDN
+  https://cdn.jsdelivr.net/gh/Derek-Zhang888/liuyao-workbench@c5be1d7a5d6f7de1e16e04fcb93ebbeaf7ce48af/public/icons/
+- 僅改 index.html 標題加「· 本然明照」；原項目本無統計/廣告/跳轉，構建產物已核：
+  外部連結僅原倉庫 GitHub 連結。Service Worker 為原項目離線緩存（同源、網絡優先）。
+文件：7 個（index.html、assets/ JS+CSS、manifest.webmanifest、sw.js、LICENSE、DEPLOY-NOTE.txt）

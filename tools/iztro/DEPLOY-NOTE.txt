@@ -1,0 +1,6 @@
+iztro 紫微斗數排盤 — 本站部署說明
+原項目：https://github.com/SylarLong/iztro （作者 SylarLong，MIT License，見 LICENSE；克隆版本 3510ef3 / npm 2.7.1）
+本站（brmz.cn）部署調整：
+- 原項目為排盤庫而非完整網站，本站自寫繁體演示頁 index.html，經 jsDelivr CDN 載入官方 UMD 庫 iztro@2.7.1/dist/iztro.min.js，以 zh-TW 輸出十二宮命盤
+- 未加入任何統計、跳轉或第三方追蹤腳本；出生資料僅在訪客瀏覽器本地計算
+- 庫代碼未複製進本站，版權歸原作者所有，保留 LICENSE 署名

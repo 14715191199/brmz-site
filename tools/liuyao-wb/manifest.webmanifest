@@ -1,0 +1,15 @@
+{
+  "name": "六爻工作台",
+  "short_name": "六爻工作台",
+  "description": "本地六爻排盘与占断复盘工具：起卦排盘、卦例库筛选、占断统计复盘，数据本地存储",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    { "src": "https://cdn.jsdelivr.net/gh/Derek-Zhang888/liuyao-workbench@c5be1d7a5d6f7de1e16e04fcb93ebbeaf7ce48af/public/icons/192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://cdn.jsdelivr.net/gh/Derek-Zhang888/liuyao-workbench@c5be1d7a5d6f7de1e16e04fcb93ebbeaf7ce48af/public/icons/512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

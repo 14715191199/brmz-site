@@ -1,0 +1,8 @@
+紫微斗數排盤 — 本站部署說明
+原項目：https://github.com/git-mark123/ziwei-star-chart （MIT License，見 LICENSE；版權所有 © 2026 木雁山人）
+上游版本：main @ 5835b83692f79105a8ea0f2ecf25e4b75bcac097
+本站（brmz.cn）部署調整：
+- 純前端零依賴項目，原樣部署 index.html、assets/、js/，並保留 docs/ALGORITHM.md 與 tests/ 以維持頁內連結
+- 已檢查：無統計腳本、無自動跳轉、無外部請求（僅頁腳署名連結指向原作者主站／知乎／GitHub，依授權保留）
+- 無二進制資產（favicon 為 SVG 文本），不需 CDN
+- 代碼與原項目一致，版權歸原作者所有

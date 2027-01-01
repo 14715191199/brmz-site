@@ -1,0 +1,7 @@
+lunar-javascript 八字與老黃曆 — 本站部署說明
+原項目：https://github.com/6tail/lunar-javascript （作者 6tail，MIT License，見 LICENSE；克隆版本 26c969a / npm 1.8.3）
+本站（brmz.cn）部署調整：
+- 原項目為曆法庫，本站自寫繁體演示頁 index.html（八字四柱 + 老黃曆宜忌），經 jsDelivr CDN 載入 lunar-javascript@1.8.3/lunar.js
+- 庫本身輸出為簡體中文，演示頁介面為繁體、結果原文照錄並已註明
+- 未加入任何統計、跳轉或第三方追蹤腳本；資料僅在訪客瀏覽器本地計算
+- 庫代碼未複製進本站，版權歸原作者所有，保留 LICENSE 署名
