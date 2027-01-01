@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Purrfectly Zen 冥想 · 本然明照 — brmz.cn</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,'PingFang TC','Microsoft JhengHei',sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#2a2f5e,#0b1026);color:#f2ead2;min-height:100vh;padding:70px 16px 40px}main{max-width:900px;margin:auto}h1{font-family:'STKaiti','KaiTi',serif;color:#e8c87a;text-align:center;letter-spacing:.08em}.sub{text-align:center;opacity:.85;line-height:1.7}.card{background:rgba(255,255,255,.06);border:1px solid rgba(232,200,122,.35);border-radius:18px;padding:20px;margin:16px 0}button{background:linear-gradient(135deg,#f2d894,#d9ae55);border:none;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;color:#2a1f05;font-size:15px}button.ghost{background:transparent;color:#e8c87a;border:1px solid rgba(232,200,122,.6)}input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #555;background:#0d1226;color:#eee;font-size:15px}label{display:block;margin:12px 0 6px}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}footer{text-align:center;opacity:.75;font-size:.88em;line-height:1.8;margin-top:28px}a{color:#e8c87a}.muted{opacity:.75;font-size:.92em;line-height:1.7}</style></head><body><!-- brmz-back --><a href="/github/" style="position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(11,16,38,.88);border:1px solid rgba(232,200,122,.55);color:#e8c87a;font-size:14px;font-family:system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(8px);box-shadow:0 4px 16px rgba(0,0,0,.4)">← 精品庫</a><main><h1>🧘 Purrfectly Zen 冥想</h1><p class="sub">🐱 一次呼吸，一個爪印。放下噪音，回到當下。</p>
+<div class="card" style="text-align:center">
+<div id="orb" style="width:170px;height:170px;margin:18px auto;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9b8,#d9ae55 60%,#8a6d2f);display:grid;place-items:center;font-size:64px;transition:transform 1s ease-in-out">🐱</div>
+<div id="phase" style="font-size:22px;color:#e8c87a;min-height:32px">準備好就開始</div>
+<div id="clock" style="font-size:44px;font-variant-numeric:tabular-nums">05:00</div>
+<label style="text-align:left">呼吸法</label><select id="pattern"><option value="4444">4-4-4-4 方塊呼吸（吸-停-呼-停）</option><option value="purr">呼嚕呼吸（吸 4 · 呼 6，貓咪放鬆節奏）</option><option value="478">4-7-8 安眠呼吸</option></select>
+<label style="text-align:left">時長（分鐘）</label><select id="mins"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>15</option></select>
+<div class="row"><button id="start">▶ 開始冥想</button><button class="ghost" id="stop" disabled>⏹ 結束</button></div>
+<p id="affirm" style="font-size:18px"></p><p class="muted" id="stats"></p></div><footer>原項目：<a href="https://github.com/fauziralpiandi/purrfectly-zen-astro" target="_blank" rel="noopener">fauziralpiandi/purrfectly-zen-astro</a>（MIT）· 原作者 Fauzira Alpiandi<br>本站離線演示版由大玄依原項目 README 功能自寫實現，未打包原項目代碼/素材；僅供傳統文化與娛樂參考，不構成醫療、法律或投資建議。</footer></main><script>
+const affirmations=["慢慢來，貓咪從不趕時間。","這一刻，已經足夠。","呼吸之間，自有天地。","放下爪子裡的煩惱，曬曬太陽。","安靜不是空白，是滿滿的自己。","你不需要完美，只需要 present。"];
+const patterns={'4444':[['吸氣',4,1.35],['屏息',4,1.35],['呼氣',4,1],['屏息',4,1]],'purr':[['吸氣',4,1.35],['呼氣 · 呼嚕～',6,1]],'478':[['吸氣',4,1.35],['屏息',7,1.35],['呼氣',8,1]]};
+let timer=null,remain=0,phaseIdx=0,phaseLeft=0,total=0;
+const $=id=>document.getElementById(id);
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function stats(){const n=+localStorage.getItem('zenSessions')||0,m=+localStorage.getItem('zenMinutes')||0;$('stats').textContent=n?`已完成 ${n} 次冥想，累計約 ${m} 分鐘 🐾`:'完成第一次冥想，留下你的第一個爪印 🐾'}
+function bell(){try{const ac=new(window.AudioContext||window.webkitAudioContext)(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=660;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.6);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.6)}catch(e){}}
+function setPhase(){const p=patterns[$('pattern').value][phaseIdx];$('phase').textContent=p[0];phaseLeft=p[1];$('orb').style.transitionDuration=p[1]+'s';$('orb').style.transform=`scale(${p[2]})`}
+$('start').onclick=()=>{total=remain=+$('mins').value*60;phaseIdx=0;setPhase();bell();
+ $('affirm').textContent='🐾 '+affirmations[Math.floor(Math.random()*affirmations.length)];
+ $('start').disabled=true;$('stop').disabled=false;$('clock').textContent=fmt(remain);
+ timer=setInterval(()=>{remain--;phaseLeft--;$('clock').textContent=fmt(Math.max(remain,0));
+  if(remain<=0){finish(true);return}
+  if(phaseLeft<=0){phaseIdx=(phaseIdx+1)%patterns[$('pattern').value].length;setPhase()}},1000)};
+function finish(done){clearInterval(timer);timer=null;$('start').disabled=false;$('stop').disabled=true;$('orb').style.transform='scale(1)';
+ if(done){bell();$('phase').textContent='完成啦，喵 🐱';localStorage.setItem('zenSessions',(+localStorage.getItem('zenSessions')||0)+1);localStorage.setItem('zenMinutes',(+localStorage.getItem('zenMinutes')||0)+Math.round(total/60));stats()}
+ else $('phase').textContent='已結束，隨時可以再來'}
+$('stop').onclick=()=>finish(false);
+$('mins').onchange=()=>$('clock').textContent=fmt(+$('mins').value*60);
+stats();
+</script></body></html>

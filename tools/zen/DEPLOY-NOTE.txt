@@ -1,0 +1,7 @@
+Purrfectly Zen — 本站部署說明
+原項目：https://github.com/fauziralpiandi/purrfectly-zen-astro
+原作者：Fauzira Alpiandi；MIT License（見 LICENSE）
+部署版本 commit：0cb4247fca0b6b979b59a555a3512fedacd96bfd
+本站（brmz.cn）部署調整：
+- 原項目（Astro）構建被安全檢查攔截，改為大玄依 README 功能自寫的離線演示頁（冥想計時、4-4-4-4/呼嚕/4-7-8 呼吸動畫、貓咪肯定語、localStorage 累計）
+- 未使用原項目代碼與圖片，無統計/跳轉腳本；左上角注入返回精品庫按鈕
