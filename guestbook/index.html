@@ -184,7 +184,8 @@ button.btn:disabled{opacity:.55;cursor:not-allowed}
     if (!nickname) { setStatus(writeStatus, '請填暱稱。', true); return; }
     if (!content) { setStatus(writeStatus, '留言不能爲空。', true); return; }
     busy(this, true, '發表中……');
-    var res = await client.from('messages').insert({ nickname: nickname, content: content });
+    var u = await client.auth.getUser();
+    var res = await client.from('messages').insert({ user_id: u.data.user.id, nickname: nickname, content: content });
     busy(this, false, '發表留言');
     if (res.error) { setStatus(writeStatus, '發表失敗：' + res.error.message, true); return; }
     $('content').value = '';
