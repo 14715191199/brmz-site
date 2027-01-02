@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>情绪觉察实验室 Emotion Compass</title>
+<meta name="description" content="探索情绪、理解身体、发现规律、认识自己。免费开源、隐私优先、无需注册的个人情绪观察与身心觉察工具。">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1026">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/icon.svg" alt="" class="brand-icon">
+    <div>
+      <h1 id="app-title">情绪觉察实验室</h1>
+      <p id="app-subtitle">探索情绪、理解身体、发现规律、认识自己</p>
+    </div>
+  </div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button data-lang="zh">简</button><button data-lang="tw">繁</button><button data-lang="en">EN</button>
+  </div>
+</header>
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<footer class="footer">
+  <span id="footer-credit">大玄 · Emotion Compass</span>
+  <span class="footer-sep">·</span>
+  <a href="https://github.com/14715191199/emotion-compass" target="_blank" rel="noopener">github.com/14715191199/emotion-compass</a>
+</footer>
+
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data/emotions.js"></script>
+<script src="data/body.js"></script>
+<script src="data/exercises.js"></script>
+<script src="data/affirmations.js"></script>
+<script src="data/i18n.js"></script>
+<script src="src/analytics.js"></script>
+<script src="src/storage.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('service-worker.js').then(function (reg) {
+      reg.addEventListener('updatefound', function () {
+        var sw = reg.installing;
+        if (sw) sw.addEventListener('statechange', function () {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            var t = document.getElementById('toast');
+            t.textContent = '新版本已准备好，刷新页面即可更新 / Update ready, refresh to apply';
+            t.classList.add('show');
+            setTimeout(function () { t.classList.remove('show'); }, 6000);
+          }
+        });
+      });
+    }).catch(function () { /* offline capability unavailable, app still works online */ });
+  });
+}
+</script>
+</body>
+</html>
