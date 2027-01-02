@@ -1041,7 +1041,10 @@
       '<div id="data-msg" class="small" style="margin-top:10px"></div></section>' +
       '<section class="card"><h3>' + esc(t('privacy_title')) + '</h3><p class="small">' + esc(t('privacy_body') || '') + '</p></section>' +
       '<section class="card"><h3>' + esc(t('disclaimer_title')) + '</h3><p class="small">' + esc(t('disclaimer_body')) + '</p>' +
-      '<div class="notice crisis">' + esc(t('crisis_hint')) + '</div></section>';
+      '<div class="notice crisis">' + esc(t('crisis_hint')) + '</div></section>' +
+      '<section class="card"><h3>' + esc(t('about_title')) + '</h3>' +
+      '<p class="small">' + esc(t('footer_credit')) + '</p>' +
+      '<p class="small"><a href="https://github.com/14715191199/emotion-compass" target="_blank" rel="noopener">github.com/14715191199/emotion-compass</a></p></section>';
   };
   BIND.more = function () {
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
