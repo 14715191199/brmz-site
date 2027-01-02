@@ -11,8 +11,17 @@
   var AFF = window.AFFIRMATION_DB || { themes: [] };
   var I18N = window.I18N || { zh: {}, tw: {}, en: {} };
 
+
+  function detectLang() {
+    var nav = (navigator.language || 'zh').toLowerCase();
+    if (nav.indexOf('zh') === 0) {
+      return /tw|hk|mo|hant/.test(nav) ? 'tw' : 'zh';
+    }
+    return 'en';
+  }
+
   var state = {
-    lang: (S.settings.get().lang) || 'zh',
+    lang: (S.settings.get().lang) || detectLang(),
     view: (location.hash || '').replace('#','') || 'today',
     records: [], customWords: [], favorites: [], practices: [], reflections: [],
     draft: null, wheelFocus: null, bodySide: 'front', bodyRegion: null,
